@@ -1,0 +1,70 @@
+<mvc:View controllerName="qr.app.controller.Scan"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:u="sap.ui.unified">
+  <Page title="{i18n>navScan}" showNavButton="true" navButtonPress=".onNavBack">
+    <content>
+      <MessageStrip visible="{= !${app>/online} }" type="Warning" showIcon="true" class="sapUiSmallMargin"
+        text="Offline: scanning still works. QR records already downloaded to this device open from local storage; scans are synchronized later."/>
+      <IconTabBar id="tabs" selectedKey="{scan>/mode}" select=".onTabSelect" expandable="false" class="sapUiResponsiveContentPadding">
+        <items>
+          <IconTabFilter key="camera" text="Camera / Webcam" icon="sap-icon://camera">
+            <VBox alignItems="Center">
+              <FlexBox wrap="Wrap" justifyContent="Center" alignItems="Center" renderType="Bare" class="sapUiSmallMarginBottom">
+                <Select id="cameraSelect" width="16rem" items="{scan>/cameras}" selectedKey="{scan>/deviceId}" change=".onCameraChange"
+                  forceSelection="false" class="sapUiTinyMarginEnd" visible="{= ${scan>/cameras}.length > 0 }">
+                  <core:Item key="{scan>deviceId}" text="{scan>label}"/>
+                </Select>
+                <SegmentedButton selectedKey="{scan>/facing}" selectionChange=".onFacingChange" class="sapUiTinyMarginEnd">
+                  <items>
+                    <SegmentedButtonItem key="environment" text="Rear" icon="sap-icon://camera"/>
+                    <SegmentedButtonItem key="user" text="Front" icon="sap-icon://person-placeholder"/>
+                  </items>
+                </SegmentedButton>
+                <Button text="Start" icon="sap-icon://media-play" type="Emphasized" press=".onStart" enabled="{= !${scan>/running} }" class="sapUiTinyMarginEnd"/>
+                <Button text="Stop" icon="sap-icon://stop" press=".onStop" enabled="{scan>/running}"/>
+              </FlexBox>
+              <core:HTML id="videoHost" preferDOM="true"/>
+              <MessageStrip visible="{= !!${scan>/cameraError} }" text="{scan>/cameraError}" type="Error" showIcon="true" class="sapUiSmallMarginTop"/>
+              <Text text="Point the camera at the QR label. Detection and navigation are automatic." class="sapUiSmallMarginTop"/>
+            </VBox>
+          </IconTabFilter>
+
+          <IconTabFilter key="image" text="Upload QR Image" icon="sap-icon://picture">
+            <VBox alignItems="Center" class="sapUiMediumMarginTop">
+              <u:FileUploader id="imageUploader" buttonText="Choose image" icon="sap-icon://upload" fileType="png,jpg,jpeg,gif,webp,bmp"
+                mimeType="image/png,image/jpeg,image/gif,image/webp,image/bmp" change=".onImageSelected" typeMissmatch=".onTypeMismatch"
+                sameFilenameAllowed="true" placeholder="PNG, JPG/JPEG, GIF, WebP, BMP" width="22rem"/>
+              <Image src="{scan>/preview}" width="14rem" visible="{= !!${scan>/preview} }" class="sapUiSmallMarginTop"/>
+              <Text text="The QR code is decoded on this device — the image is not uploaded." class="sapUiSmallMarginTop"/>
+            </VBox>
+          </IconTabFilter>
+
+          <IconTabFilter key="manual" text="Manual Search" icon="sap-icon://search">
+            <VBox class="sapUiSmallMarginTop" width="100%">
+              <SearchField id="manualSearch" placeholder="QR identifier, Equipment ID, Product ID, Serial number or QR URL"
+                search=".onManualSearch" liveChange=".onManualLive" width="100%"/>
+              <List headerText="Matches on this device" items="{scan>/matches}" noDataText="Type to search locally cached QR records — press Enter to search the server"
+                visible="{= ${scan>/matches}.length > 0 || !${app>/online} }">
+                <StandardListItem title="{scan>qrId}" description="{scan>label}" info="{path: 'scan>status', formatter: '.formatter.statusText'}"
+                  infoState="{path: 'scan>status', formatter: '.formatter.statusState'}" type="Navigation" press=".onMatchPress"/>
+              </List>
+            </VBox>
+          </IconTabFilter>
+
+          <IconTabFilter key="sap" text="SAP Barcode Scanner" icon="sap-icon://bar-code">
+            <VBox class="sapUiSmallMarginTop">
+              <Text text="Uses the standard sap.ndc.BarcodeScanner. In SAP Mobile Start / Fiori Client style native containers it uses the device scanner; in plain browsers it opens UI5's own camera dialog. If it is not available in your runtime, use the Camera / Webcam tab (ZXing)."/>
+              <Button text="Open SAP Barcode Scanner" icon="sap-icon://bar-code" type="Emphasized" press=".onSapScan" class="sapUiSmallMarginTop"/>
+            </VBox>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+
+      <List headerText="Recent scans on this device" items="{scan>/recent}" class="sapUiSmallMarginTop" noDataText="No scans yet">
+        <StandardListItem title="{= ${scan>qrId} || ${scan>raw} }" description="{scan>method} · {path: 'scan>at', formatter: '.formatter.dateTime'}"
+          info="{scan>code}" infoState="{= ${scan>code} === 'OK' ? 'Success' : 'Warning' }"
+          icon="{= ${scan>offline} ? 'sap-icon://disconnected' : 'sap-icon://connected' }"
+          type="{= ${scan>qrId} ? 'Navigation' : 'Inactive' }" press=".onRecentPress"/>
+      </List>
+    </content>
+  </Page>
+</mvc:View>

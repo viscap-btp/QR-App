@@ -1,0 +1,5 @@
+ID;equipmentId;name;manufacturer;model;serialNumber;description;location;department;purchaseDate;installationDate;warrantyUntil;warrantyInfo
+9b1c1a10-0000-4000-8000-000000000001;EQP-10001;MRI Machine;Siemens Healthineers;MAGNETOM Vida 3T;SN-MRI-77821;3 Tesla whole-body MRI scanner;Block A - Room 101;Radiology;2023-02-10;2023-03-15;2028-03-14;5-year comprehensive service contract
+9b1c1a10-0000-4000-8000-000000000002;EQP-10002;CT Scanner;GE HealthCare;Revolution EVO;SN-CT-55310;128-slice CT scanner;Block A - Room 104;Radiology;2022-06-01;2022-07-01;2027-06-30;Parts and labour
+9b1c1a10-0000-4000-8000-000000000003;EQP-10003;Ventilator;Philips;Trilogy Evo;SN-VEN-11902;Portable ventilator;ICU - Bed 7;Critical Care;2024-01-20;2024-01-25;2026-01-24;Expired
+9b1c1a10-0000-4000-8000-000000000004;MEQ-20001;Patient Monitor;Mindray;BeneVision N12;SN-PM-44012;12-inch patient monitor;Ward 3;General Medicine;2024-05-11;2024-05-15;2027-05-14;Standard warranty

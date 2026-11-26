@@ -1,0 +1,62 @@
+<mvc:View controllerName="qr.app.controller.Comparison"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:l="sap.ui.layout">
+  <Page title="Comparison, Limitations &amp; Drawbacks">
+    <content>
+      <VBox class="sapUiContentPadding">
+        <Text text="What works offline after deployment" class="qrCardTitle"/>
+        <Table items="{cmp>/offline}" class="sapUiSmallMarginBottom">
+          <columns>
+            <Column width="12rem"><Text text="Capability"/></Column>
+            <Column><Text text="SAP Standard"/></Column>
+            <Column><Text text="Non-SAP"/></Column>
+          </columns>
+          <items>
+            <ColumnListItem>
+              <Text text="{cmp>capability}"/>
+              <ObjectStatus text="{cmp>sap}" state="{cmp>sapState}" icon="{= ${cmp>sapState} === 'Success' ? 'sap-icon://accept' : ${cmp>sapState} === 'Warning' ? 'sap-icon://alert' : 'sap-icon://decline' }"/>
+              <ObjectStatus text="{cmp>nonsap}" state="{cmp>nonsapState}" icon="{= ${cmp>nonsapState} === 'Success' ? 'sap-icon://accept' : ${cmp>nonsapState} === 'Warning' ? 'sap-icon://alert' : 'sap-icon://decline' }"/>
+            </ColumnListItem>
+          </items>
+        </Table>
+
+        <Text text="Side-by-side comparison" class="qrCardTitle sapUiMediumMarginTop"/>
+        <Table items="{cmp>/rows}" class="sapUiSmallMarginBottom" sticky="ColumnHeaders">
+          <columns>
+            <Column width="14rem"><Text text="Aspect"/></Column>
+            <Column><Text text="SAP Standard"/></Column>
+            <Column><Text text="Non-SAP"/></Column>
+          </columns>
+          <items>
+            <ColumnListItem vAlign="Top">
+              <Text text="{cmp>aspect}" class="sapUiTinyMarginTop"/>
+              <Text text="{cmp>sap}"/>
+              <Text text="{cmp>nonsap}"/>
+            </ColumnListItem>
+          </items>
+        </Table>
+
+        <l:Grid defaultSpan="XL6 L6 M12 S12" hSpacing="1" vSpacing="1" class="sapUiMediumMarginTop">
+          <VBox class="qrCard">
+            <Text text="SAP Standard — limitations and drawbacks" class="qrCardTitle"/>
+            <List items="{cmp>/sapLimits}" showSeparators="Inner">
+              <CustomListItem><Text text="{cmp>}" class="sapUiSmallMargin"/></CustomListItem>
+            </List>
+          </VBox>
+          <VBox class="qrCard">
+            <Text text="Non-SAP — limitations and drawbacks" class="qrCardTitle"/>
+            <List items="{cmp>/nonsapLimits}" showSeparators="Inner">
+              <CustomListItem><Text text="{cmp>}" class="sapUiSmallMargin"/></CustomListItem>
+            </List>
+          </VBox>
+        </l:Grid>
+
+        <VBox class="qrCard sapUiMediumMarginTop">
+          <Text text="Which one to choose" class="qrCardTitle"/>
+          <List items="{cmp>/recommendation}" showSeparators="None">
+            <CustomListItem><Text text="{cmp>}" class="sapUiTinyMargin"/></CustomListItem>
+          </List>
+        </VBox>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

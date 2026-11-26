@@ -1,0 +1,292 @@
+{
+  "_version": "1.59.0",
+  "sap.app": {
+    "id": "qr.app",
+    "type": "application",
+    "i18n": {
+      "bundleUrl": "i18n/i18n.properties",
+      "supportedLocales": [
+        ""
+      ],
+      "fallbackLocale": ""
+    },
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "applicationVersion": {
+      "version": "1.2.0"
+    },
+    "dataSources": {
+      "qrService": {
+        "uri": "odata/v4/qr/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
+      },
+      "adminService": {
+        "uri": "odata/v4/admin/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
+      },
+      "publicService": {
+        "uri": "odata/v4/public/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
+      },
+      "sapQrService": {
+        "uri": "odata/v4/sapqr/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "rootView": {
+      "viewName": "qr.app.view.App",
+      "type": "XML",
+      "id": "app",
+      "async": true
+    },
+    "dependencies": {
+      "minUI5Version": "1.120.0",
+      "libs": {
+        "sap.m": {},
+        "sap.f": {},
+        "sap.tnt": {},
+        "sap.ui.layout": {},
+        "sap.uxap": {},
+        "sap.ui.unified": {},
+        "sap.ndc": {
+          "lazy": true
+        }
+      }
+    },
+    "config": {
+      "authMode": "auto",
+      "maxFileSizeMB": 20,
+      "allowedExtensions": [
+        "pdf",
+        "doc",
+        "docx",
+        "xls",
+        "xlsx",
+        "jpg",
+        "jpeg",
+        "png"
+      ],
+      "syncIntervalSeconds": 30
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "qr.app.i18n.i18n",
+          "supportedLocales": [
+            ""
+          ],
+          "fallbackLocale": ""
+        }
+      }
+    },
+    "resources": {
+      "css": [
+        {
+          "uri": "css/style.css"
+        }
+      ]
+    },
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "type": "View",
+        "viewType": "XML",
+        "path": "qr.app.view",
+        "controlId": "pageContainer",
+        "controlAggregation": "pages",
+        "async": true,
+        "transition": "show"
+      },
+      "routes": [
+        {
+          "name": "sap",
+          "pattern": "",
+          "target": "sap"
+        },
+        {
+          "name": "dashboard",
+          "pattern": "dashboard",
+          "target": "dashboard"
+        },
+        {
+          "name": "compare",
+          "pattern": "compare",
+          "target": "compare"
+        },
+        {
+          "name": "old",
+          "pattern": "old",
+          "target": "old"
+        },
+        {
+          "name": "generate",
+          "pattern": "generate",
+          "target": "generate"
+        },
+        {
+          "name": "bulk",
+          "pattern": "bulk",
+          "target": "bulk"
+        },
+        {
+          "name": "scan",
+          "pattern": "scan",
+          "target": "scan"
+        },
+        {
+          "name": "studio",
+          "pattern": "nonsap",
+          "target": "studio"
+        },
+        {
+          "name": "list",
+          "pattern": "list",
+          "target": "list"
+        },
+        {
+          "name": "detail",
+          "pattern": "qr/{qrId}:?query:",
+          "target": "detail"
+        },
+        {
+          "name": "submissions",
+          "pattern": "submissions",
+          "target": "submissions"
+        },
+        {
+          "name": "documents",
+          "pattern": "documents",
+          "target": "documents"
+        },
+        {
+          "name": "analytics",
+          "pattern": "analytics",
+          "target": "analytics"
+        },
+        {
+          "name": "sync",
+          "pattern": "sync",
+          "target": "sync"
+        },
+        {
+          "name": "admin",
+          "pattern": "admin",
+          "target": "admin"
+        },
+        {
+          "name": "studioOld",
+          "pattern": "studio",
+          "target": "studio"
+        }
+      ],
+      "targets": {
+        "dashboard": {
+          "name": "Dashboard",
+          "id": "dashboard",
+          "level": 1
+        },
+        "generate": {
+          "name": "Generate",
+          "id": "generate",
+          "level": 2
+        },
+        "bulk": {
+          "name": "Bulk",
+          "id": "bulk",
+          "level": 2
+        },
+        "scan": {
+          "name": "Scan",
+          "id": "scan",
+          "level": 2
+        },
+        "list": {
+          "name": "QRList",
+          "id": "list",
+          "level": 2
+        },
+        "detail": {
+          "name": "QRDetail",
+          "id": "detail",
+          "level": 3
+        },
+        "submissions": {
+          "name": "Submissions",
+          "id": "submissions",
+          "level": 2
+        },
+        "documents": {
+          "name": "Documents",
+          "id": "documents",
+          "level": 2
+        },
+        "analytics": {
+          "name": "Analytics",
+          "id": "analytics",
+          "level": 2
+        },
+        "sync": {
+          "name": "Sync",
+          "id": "sync",
+          "level": 2
+        },
+        "admin": {
+          "name": "Admin",
+          "id": "admin",
+          "level": 2
+        },
+        "studio": {
+          "name": "QRStudio",
+          "id": "studio",
+          "level": 2
+        },
+        "sap": {
+          "name": "SapApproach",
+          "id": "sap",
+          "level": 1
+        },
+        "compare": {
+          "name": "Comparison",
+          "id": "compare",
+          "level": 1
+        },
+        "old": {
+          "name": "OldApproach",
+          "id": "old",
+          "level": 1
+        }
+      }
+    }
+  },
+  "sap.cloud": {
+    "public": true,
+    "service": "qrmedical"
+  }
+}

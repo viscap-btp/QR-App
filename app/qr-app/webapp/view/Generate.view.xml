@@ -1,0 +1,86 @@
+<mvc:View controllerName="qr.app.controller.Generate"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:f="sap.ui.layout.form" xmlns:l="sap.ui.layout">
+  <Page title="{i18n>navGenerate}" showNavButton="true" navButtonPress=".onNavBack">
+    <content>
+      <MessageStrip visible="{= !${app>/online} }" type="Warning" showIcon="true" class="sapUiSmallMargin"
+        text="Offline: a QR identifier reserved for this category will be used ({gen>/reservedCount} available). Registration is synchronized automatically."/>
+      <l:Grid defaultSpan="XL7 L7 M12 S12" class="sapUiSmallMarginTop" hSpacing="1">
+        <VBox class="qrCard">
+          <Text text="1. Category and item information" class="qrCardTitle"/>
+          <f:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanXL="4" labelSpanL="4" labelSpanM="4" columnsXL="1" columnsL="1" columnsM="1">
+            <Label text="QR category" required="true"/>
+            <Select items="{gen>/categories}" selectedKey="{gen>/category}" change=".onCategoryChange" forceSelection="false">
+              <core:Item key="{gen>code}" text="{gen>name} ({gen>prefix})"/>
+            </Select>
+            <Label text="{= ${gen>/itemType} === 'Product' ? 'Product ID' : 'Equipment ID' }"/>
+            <Input value="{gen>/form/itemId}" placeholder="Leave empty to use the QR sequence (e.g. EQP-10004)" maxLength="40"/>
+            <Label text="Name" required="true"/>
+            <Input value="{gen>/form/name}" maxLength="150" valueState="{= ${gen>/tried} &amp;&amp; !${gen>/form/name} ? 'Error' : 'None' }" valueStateText="Name is required"/>
+            <Label text="Manufacturer"/>
+            <Input value="{gen>/form/manufacturer}" maxLength="100"/>
+            <Label text="Model"/>
+            <Input value="{gen>/form/model}" maxLength="100"/>
+            <Label text="Serial number"/>
+            <Input value="{gen>/form/serialNumber}" maxLength="100"/>
+            <Label text="Description"/>
+            <TextArea value="{gen>/form/description}" rows="2" maxLength="1000" growing="true"/>
+            <Label text="Location / Department"/>
+            <Input value="{gen>/form/location}" placeholder="Location" maxLength="150"/>
+            <Input value="{gen>/form/department}" placeholder="Department" maxLength="100"/>
+            <Label text="Purchase / Installation date"/>
+            <DatePicker value="{gen>/form/purchaseDate}" valueFormat="yyyy-MM-dd" displayFormat="medium"/>
+            <DatePicker value="{gen>/form/installationDate}" valueFormat="yyyy-MM-dd" displayFormat="medium" visible="{= ${gen>/itemType} !== 'Product' }"/>
+            <Label text="Warranty until / info"/>
+            <DatePicker value="{gen>/form/warrantyUntil}" valueFormat="yyyy-MM-dd" displayFormat="medium" visible="{= ${gen>/itemType} !== 'Product' }"/>
+            <Input value="{gen>/form/warrantyInfo}" placeholder="Warranty information" maxLength="500"/>
+            <Label text="Register immediately"/>
+            <Switch state="{gen>/form/registerNow}" customTextOn="Yes" customTextOff="No"/>
+          </f:SimpleForm>
+
+          <Toolbar style="Clear"><Title text="Custom fields (optional)" level="H4"/><ToolbarSpacer/>
+            <Button icon="sap-icon://add" text="Add field" press=".onAddCustom"/></Toolbar>
+          <Table items="{gen>/custom}" noDataText="No custom fields">
+            <columns><Column><Text text="Field"/></Column><Column><Text text="Value"/></Column><Column width="3rem"/></columns>
+            <items><ColumnListItem>
+              <Input value="{gen>key}" placeholder="e.g. Asset tag"/>
+              <Input value="{gen>value}"/>
+              <Button icon="sap-icon://delete" type="Transparent" press=".onRemoveCustom"/>
+            </ColumnListItem></items>
+          </Table>
+          <FlexBox justifyContent="End" class="sapUiSmallMarginTop">
+            <Button text="Reset" press=".onReset" class="sapUiTinyMarginEnd"/>
+            <Button text="Generate QR Code" icon="sap-icon://qr-code" type="Emphasized" press=".onGenerate"/>
+          </FlexBox>
+        </VBox>
+
+        <VBox class="qrCard">
+          <layoutData><l:GridData span="XL5 L5 M12 S12"/></layoutData>
+          <Text text="2. Generated QR code" class="qrCardTitle"/>
+          <VBox visible="{= !!${gen>/result} }" alignItems="Center">
+            <Image src="{gen>/result/png}" width="15rem" class="qrImageBox"/>
+            <ObjectStatus text="{gen>/result/qrId}" state="Information" class="sapUiSmallMarginTop"/>
+            <Link text="{gen>/result/url}" href="{gen>/result/url}" target="_blank" wrapping="true"/>
+            <ObjectStatus visible="{= !!${gen>/result/offline} }" text="Generated offline — registration pending sync" state="Warning" icon="sap-icon://disconnected"/>
+            <FlexBox wrap="Wrap" justifyContent="Center" class="sapUiSmallMarginTop" renderType="Bare">
+              <Button text="PNG" icon="sap-icon://download" press=".onDownloadPng" class="sapUiTinyMargin"/>
+              <Button text="SVG" icon="sap-icon://download" press=".onDownloadSvg" class="sapUiTinyMargin"/>
+              <Button text="Print label" icon="sap-icon://print" press=".onPrint" class="sapUiTinyMargin"/>
+              <Button text="Share" icon="sap-icon://share-2" press=".onShare" class="sapUiTinyMargin"/>
+              <Button text="Open record" icon="sap-icon://detail-view" type="Emphasized" press=".onOpen" class="sapUiTinyMargin"/>
+            </FlexBox>
+          </VBox>
+          <IllustratedMessage visible="{= !${gen>/result} }" illustrationType="sapIllus-NoData" illustrationSize="Spot"
+            title="No QR generated yet" description="Fill in the form and press Generate."/>
+
+          <Toolbar style="Clear" class="sapUiMediumMarginTop"><Title text="Offline generation" level="H4"/></Toolbar>
+          <Text text="Reserve permanent identifiers for the selected category on this device. They are used when you generate QR codes without a connection."/>
+          <HBox alignItems="Center" class="sapUiSmallMarginTop">
+            <StepInput value="{gen>/reserveCount}" min="1" max="200" width="8rem" class="sapUiTinyMarginEnd"/>
+            <Button text="Reserve for offline" icon="sap-icon://locked" press=".onReserve" enabled="{app>/online}"/>
+          </HBox>
+          <Text text="{gen>/reservedCount} identifier(s) reserved on this device for this category." class="sapUiTinyMarginTop"/>
+        </VBox>
+      </l:Grid>
+    </content>
+  </Page>
+</mvc:View>

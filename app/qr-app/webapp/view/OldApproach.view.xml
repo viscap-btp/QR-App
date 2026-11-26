@@ -1,0 +1,40 @@
+<mvc:View controllerName="qr.app.controller.OldApproach"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:app="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1">
+  <Page title="Old Approach (already working on SAP BTP)">
+    <content>
+      <MessageStrip type="Success" showIcon="true" class="sapUiSmallMargin"
+        text="The first version of this app: QR image made in the browser (qrcode-generator), QR identity stored in SAP HANA Cloud by the CAP backend, scanning with the app's own camera scanner (ZXing). Needs no extra paid SAP service."/>
+      <IconTabBar id="oldTabs" expandable="false" headerMode="Inline" class="sapUiResponsiveContentPadding">
+        <items>
+          <IconTabFilter key="generation" text="QR Code Generation" icon="sap-icon://add-product">
+            <VBox class="qrCard">
+              <Title text="Generate a QR code for an equipment / product" level="H4"/>
+              <Text class="sapUiTinyMarginTop" text="Pick a category, enter the item details and click Generate. The backend creates the permanent QR id (e.g. QR-EQP-10001) in SAP HANA Cloud; the browser draws the image (PNG / SVG / print). Works offline with reserved ids."/>
+              <Button class="sapUiSmallMarginTop" text="Open Generate QR screen" icon="sap-icon://add-product" type="Emphasized" press=".onOpen" app:route="generate" />
+            </VBox>
+            <VBox id="docsOldGeneration" class="sapUiMediumMarginTop"/>
+          </IconTabFilter>
+          <IconTabFilter key="scanning" text="QR Code Scanning" icon="sap-icon://bar-code">
+            <VBox class="qrCard">
+              <Title text="Scan a QR code" level="H4"/>
+              <Text class="sapUiTinyMarginTop" text="Phone or laptop camera, or a QR image. The scanned id is looked up in SAP HANA Cloud and the item's detail page opens; offline it uses the data cached on the device."/>
+              <Button class="sapUiSmallMarginTop" text="Open Scan QR screen" icon="sap-icon://bar-code" type="Emphasized" press=".onOpen" app:route="scan" />
+            </VBox>
+            <VBox id="docsOldScanning" class="sapUiMediumMarginTop"/>
+          </IconTabFilter>
+          <IconTabFilter key="storage" text="QR Code Storage" icon="sap-icon://database">
+            <VBox class="qrCard">
+              <Title text="QR codes stored in SAP HANA Cloud" level="H4"/>
+              <Text class="sapUiTinyMarginTop" text="Every generated QR code is a row in the QRCode table (with its equipment / product, status and scan history). Open the list to search, filter and open any code."/>
+              <HBox class="sapUiSmallMarginTop">
+                <Button text="Open QR code list" icon="sap-icon://list" type="Emphasized" press=".onOpen" app:route="list" />
+                <Button class="sapUiSmallMarginBegin" text="Dashboard" icon="sap-icon://home" press=".onOpen" app:route="dashboard" />
+              </HBox>
+            </VBox>
+            <VBox id="docsOldStorage" class="sapUiMediumMarginTop"/>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>

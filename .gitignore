@@ -1,0 +1,10 @@
+node_modules/
+gen/
+mta_archives/
+*.mtar
+db/*.sqlite
+db/*.sqlite-*
+app/qr-app/dist/
+resources/
+.env
+default-env.json

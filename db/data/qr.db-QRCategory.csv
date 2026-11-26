@@ -1,0 +1,5 @@
+code;name;prefix;itemType;description;isPublic;active;nextSequence
+MACHINE;Medical Machine;EQP;Equipment;MRI, CT, X-Ray and other machines;true;true;10004
+EQUIP;Medical Equipment;MEQ;Equipment;Monitors, pumps, ventilators;true;true;20002
+PRODUCT;Product;PRD;Product;Consumables and products;false;true;30001
+ASSET;Company Asset;AST;Equipment;Non-medical company assets;false;true;40001

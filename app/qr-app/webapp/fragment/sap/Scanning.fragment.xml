@@ -1,0 +1,27 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:l="sap.ui.layout" xmlns:ndc="sap.ndc">
+  <!-- SAP Standard approach: QR code SCANNING with sap.ndc.BarcodeScanner -->
+  <l:Grid defaultSpan="XL6 L6 M12 S12" hSpacing="1" vSpacing="1">
+    <VBox class="qrCard">
+      <Text text="Try it: scan with the SAPUI5 BarcodeScanner" class="qrCardTitle"/>
+      <Text text="Opens SAP's standard scan dialog: live camera, image from the gallery, or manual input. Works in the browser, in SAP mobile containers and on Zebra devices."/>
+      <HBox alignItems="Center" class="sapUiSmallMarginTop">
+        <!-- standard control: a button that starts the scan -->
+        <ndc:BarcodeScannerButton id="sapScanButton" scanSuccess=".onSapScanButtonSuccess" scanFail=".onSapScanFail" dialogTitle="Scan QR code"/>
+        <Button text="Scan QR code" icon="sap-icon://bar-code" type="Emphasized" press=".onSapScan" class="sapUiSmallMarginBegin"/>
+      </HBox>
+      <ObjectAttribute title="Scanner engine" text="{sv>/scan/api}" class="sapUiSmallMarginTop"/>
+      <ObjectStatus text="{= ${sv>/scan/available} ? 'Scanner available' : 'Scanner not available in this browser' }" state="{= ${sv>/scan/available} ? 'Success' : 'Warning' }"/>
+      <Text text="Camera needs HTTPS (or localhost). Offline it keeps working once SAPUI5 and sap.ndc were loaded online; recording the scan needs a connection." class="sapUiTinyMarginTop"/>
+    </VBox>
+    <VBox class="qrCard">
+      <Text text="Scan result" class="qrCardTitle"/>
+      <IllustratedMessage visible="{= !${sv>/scan/text} }" illustrationType="sapIllus-SearchFolder" illustrationSize="Spot" title="Nothing scanned yet"/>
+      <VBox visible="{= !!${sv>/scan/text} }">
+        <ObjectAttribute title="Format" text="{sv>/scan/format}"/>
+        <Label text="Content"/>
+        <TextArea value="{sv>/scan/text}" editable="false" rows="4" width="100%" growing="true"/>
+        <ObjectStatus text="{sv>/scan/stored}" state="{= ${sv>/scan/found} ? 'Success' : 'Information' }" icon="sap-icon://database" class="sapUiTinyMarginTop"/>
+      </VBox>
+    </VBox>
+  </l:Grid>
+</core:FragmentDefinition>

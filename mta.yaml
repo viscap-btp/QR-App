@@ -1,0 +1,200 @@
+_schema-version: "3.1"
+ID: qr-medical-equipment
+version: 1.0.0
+description: QR-centric Medical Equipment Management — CAP backend + SAPUI5 app in the HTML5 Application Repository
+parameters:
+  enable-parallel-deployments: true
+  deploy_mode: html5-repo
+build-parameters:
+  before-all:
+    - builder: custom
+      commands:
+        - npm ci
+        - npm run docs
+        - npm run sw
+        - npx cds build --production
+
+modules:
+  # ------------------------------------------------------------------ backend (CAP Node.js)
+  - name: qr-srv
+    type: nodejs
+    path: gen/srv
+    parameters:
+      buildpack: nodejs_buildpack
+      memory: 512M
+      disk-quota: 1024M
+    build-parameters:
+      builder: npm
+    properties:
+      QR_BASE_URL: ~{app-api/app-url}        # printed QR codes point to the approuter
+      QR_APP_PATH: /qrapp/index.html         # where /qr/<id> redirects to (app in the HTML5 repo)
+    provides:
+      - name: srv-api
+        properties:
+          srv-url: ${default-url}
+    requires:
+      - name: qr-db
+      - name: qr-uaa
+      - name: app-api
+      - name: qr-forms-adobe       # SAP Standard approach: QR label rendering
+
+  # ------------------------------------------------------------------ database (HANA Cloud HDI)
+  - name: qr-db-deployer
+    type: hdb
+    path: gen/db
+    parameters:
+      buildpack: nodejs_buildpack
+    requires:
+      - name: qr-db
+
+  # ------------------------------------------------------------------ UI build -> qrapp.zip
+  - name: qrapp
+    type: html5
+    path: app/qr-app
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm install
+        - npm run build:cf
+      supported-platforms: []
+
+  # ------------------------------------------------------------------ upload UI into the HTML5 Application Repository
+  - name: qr-app-content
+    type: com.sap.application.content
+    path: .
+    requires:
+      - name: qr-html5-repo-host
+        parameters:
+          content-target: true
+    build-parameters:
+      build-result: resources
+      requires:
+        - name: qrapp
+          artifacts:
+            - qrapp.zip
+          target-path: resources/
+
+  # ------------------------------------------------------------------ destinations for the managed approuter / SAP Build Work Zone
+  - name: qr-destination-content
+    type: com.sap.application.content
+    requires:
+      - name: qr-destination-service
+        parameters:
+          content-target: true
+      - name: qr-html5-repo-host
+        parameters:
+          service-key:
+            name: qr-html5-repo-host-key
+      - name: qr-uaa
+        parameters:
+          service-key:
+            name: qr-uaa-key
+    parameters:
+      content:
+        instance:
+          destinations:
+            - Name: qrmedical_qr_html_repo_host
+              ServiceInstanceName: qr-html5-repo-host
+              ServiceKeyName: qr-html5-repo-host-key
+              sap.cloud.service: qrmedical
+            - Name: qrmedical_qr_uaa
+              Authentication: OAuth2UserTokenExchange
+              ServiceInstanceName: qr-uaa
+              ServiceKeyName: qr-uaa-key
+              sap.cloud.service: qrmedical
+          existing_destinations_policy: update
+    build-parameters:
+      no-source: true
+
+  # ------------------------------------------------------------------ standalone approuter (stable URL for printed QR codes)
+  - name: qr-approuter
+    type: approuter.nodejs
+    path: approuter
+    parameters:
+      memory: 256M
+      disk-quota: 512M
+      keep-existing-routes: true
+    provides:
+      - name: app-api
+        properties:
+          app-url: ${default-url}
+    requires:
+      - name: srv-api
+        group: destinations
+        properties:
+          name: srv-api
+          url: ~{srv-url}
+          forwardAuthToken: true
+      - name: qr-uaa
+      - name: qr-html5-repo-runtime
+      - name: qr-destination-service
+
+resources:
+  - name: qr-db
+    type: com.sap.xs.hdi-container
+    parameters:
+      service: hana
+      service-plan: hdi-shared
+
+  - name: qr-uaa
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: ./xs-security.json
+      config:
+        xsappname: qr-medical-equipment-${org}-${space}
+        tenant-mode: dedicated
+
+  # SAP Forms Service by Adobe API (needs the "Forms Service by Adobe" + "Forms Service by Adobe API" entitlements).
+  # optional: deployment continues without it; the SAP generation tab then shows "not configured".
+  - name: qr-forms-adobe
+    type: org.cloudfoundry.managed-service
+    optional: true
+    parameters:
+      service: adsrestapi
+      service-plan: standard
+
+  - name: qr-html5-repo-host
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-plan: app-host
+      config:
+        sizeLimit: 20             # MB; the app zip is ~1.2 MB
+
+  - name: qr-html5-repo-runtime
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-plan: app-runtime
+
+  - name: qr-destination-service
+    type: org.cloudfoundry.managed-service
+    requires:
+      - name: srv-api
+    parameters:
+      service: destination
+      service-plan: lite
+      config:
+        HTML5Runtime_enabled: true
+        version: 1.0.0
+        init_data:
+          instance:
+            existing_destinations_policy: update
+            destinations:
+              - Name: srv-api
+                Description: QR Equipment Manager CAP backend
+                URL: ~{srv-api/srv-url}
+                Type: HTTP
+                ProxyType: Internet
+                Authentication: NoAuthentication
+                HTML5.ForwardAuthToken: true
+                HTML5.DynamicDestination: true
+              - Name: ui5
+                Description: SAPUI5 CDN
+                URL: https://ui5.sap.com
+                Type: HTTP
+                ProxyType: Internet
+                Authentication: NoAuthentication

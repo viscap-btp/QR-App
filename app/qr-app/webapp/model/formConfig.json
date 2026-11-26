@@ -1,0 +1,33 @@
+{
+  "_comment": "Extensible submission forms. Add a type or a field here — no code change needed. target: field (generic key/value), inspection, maintenance, remarks.",
+  "types": [
+    { "key": "Inspection", "text": "Inspection" },
+    { "key": "Maintenance", "text": "Maintenance" },
+    { "key": "General", "text": "General information" }
+  ],
+  "forms": {
+    "Inspection": [
+      { "name": "inspectionDate", "label": "Inspection date", "type": "date", "required": true, "target": "inspection", "default": "today" },
+      { "name": "condition", "label": "Machine condition", "type": "select", "required": true, "target": "inspection", "options": ["Good", "Fair", "Poor", "Out of Service"] },
+      { "name": "maintenanceStatus", "label": "Maintenance status", "type": "select", "target": "field", "options": ["Not Required", "Scheduled", "In Progress", "Completed"] },
+      { "name": "technician", "label": "Technician name", "type": "text", "required": true, "target": "inspection", "default": "user" },
+      { "name": "nextInspectionDate", "label": "Next inspection date", "type": "date", "target": "inspection" },
+      { "name": "meterReading", "label": "Operating hours / meter", "type": "number", "target": "field" },
+      { "name": "remarks", "label": "Remarks", "type": "textarea", "target": "remarks" }
+    ],
+    "Maintenance": [
+      { "name": "maintenanceDate", "label": "Maintenance date", "type": "date", "required": true, "target": "maintenance", "default": "today" },
+      { "name": "status", "label": "Maintenance status", "type": "select", "required": true, "target": "maintenance", "options": ["Scheduled", "In Progress", "Completed"] },
+      { "name": "technician", "label": "Technician name", "type": "text", "required": true, "target": "maintenance", "default": "user" },
+      { "name": "partsReplaced", "label": "Parts replaced", "type": "text", "target": "field" },
+      { "name": "downtimeHours", "label": "Downtime (hours)", "type": "number", "target": "field" },
+      { "name": "remarks", "label": "Remarks", "type": "textarea", "target": "remarks" }
+    ],
+    "General": [
+      { "name": "subject", "label": "Subject", "type": "text", "required": true, "target": "field" },
+      { "name": "observedBy", "label": "Observed by", "type": "text", "target": "field", "default": "user" },
+      { "name": "remarks", "label": "Details", "type": "textarea", "required": true, "target": "remarks" }
+    ]
+  },
+  "docTypes": ["Report", "Image", "Certificate", "Other"]
+}

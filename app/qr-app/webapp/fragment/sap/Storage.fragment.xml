@@ -1,0 +1,37 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+  <!-- SAP Standard approach: QR code STORAGE in SAP HANA Cloud, bound with the standard OData V4 model -->
+  <MessageStrip visible="{= !${app>/online} }" type="Warning" showIcon="true" class="sapUiSmallMarginBottom"
+    text="Offline: SAP HANA Cloud cannot be reached. The SAP approach has no browser offline store."/>
+  <Table id="sapCodesTable" growing="true" growingThreshold="20" sticky="ColumnHeaders,HeaderToolbar" noDataText="No QR labels stored in SAP HANA Cloud yet"
+    items="{path: 'sapQr>/Codes', parameters: {$select: 'ID,content,caption,qrVersion,sizeClass,labelSizeMm,ecc,scanCount,lastScannedAt,createdAt,createdBy,fileName', $orderby: 'createdAt desc'}, suspended: true}">
+    <headerToolbar>
+      <OverflowToolbar>
+        <Title text="QR labels in SAP HANA Cloud"/>
+        <ToolbarSpacer/>
+        <Button icon="sap-icon://refresh" tooltip="Refresh" press=".onSapRefresh" enabled="{app>/online}"/>
+      </OverflowToolbar>
+    </headerToolbar>
+    <columns>
+      <Column><Text text="Content"/></Column>
+      <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Size"/></Column>
+      <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Created"/></Column>
+      <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End"><Text text="Scans"/></Column>
+      <Column hAlign="End" width="7rem"/>
+    </columns>
+    <items>
+      <ColumnListItem>
+        <VBox>
+          <Text text="{sapQr>caption}" visible="{= !!${sapQr>caption} }" class="sapUiTinyMarginBottom"/>
+          <Text text="{sapQr>content}" maxLines="2"/>
+        </VBox>
+        <Text text="{sapQr>sizeClass} · v{sapQr>qrVersion} · {sapQr>labelSizeMm} mm · ECC {sapQr>ecc}"/>
+        <Text text="{sapQr>createdBy} · {path: 'sapQr>createdAt', formatter: '.formatter.dateTime'}"/>
+        <ObjectNumber number="{sapQr>scanCount}"/>
+        <HBox justifyContent="End">
+          <Button icon="sap-icon://download" tooltip="Download PDF" type="Transparent" press=".onSapDownloadRow"/>
+          <Button icon="sap-icon://delete" tooltip="Delete" type="Transparent" press=".onSapDelete" visible="{app>/isTechnician}"/>
+        </HBox>
+      </ColumnListItem>
+    </items>
+  </Table>
+</core:FragmentDefinition>

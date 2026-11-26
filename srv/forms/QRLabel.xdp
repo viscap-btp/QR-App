@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xfa generator="QR Equipment Manager (hand-authored XFA 3.3)" APIVersion="3.6.0"?>
+<!--
+  SAP Forms Service by Adobe template: one QR code label.
+  Placeholders (double-underscore tokens) are filled in per request by srv/sap-forms-client.js so the printed
+  QR size follows the amount of data. Data XML: <form1><Label><QRText/><Caption/></Label></form1>
+  To change the layout visually: open this file in Adobe LiveCycle Designer and save it as *.xdp.
+-->
+<xdp:xdp xmlns:xdp="http://ns.adobe.com/xdp/" timeStamp="2026-11-24T00:00:00Z">
+  <template xmlns="http://www.xfa.org/schema/xfa-template/3.3/">
+    <subform name="form1" layout="tb" locale="en_US" restoreState="auto">
+      <pageSet>
+        <pageArea name="Page1" id="Page1">
+          <contentArea x="10mm" y="10mm" w="190mm" h="277mm"/>
+          <medium stock="a4" short="210mm" long="297mm"/>
+        </pageArea>
+      </pageSet>
+      <subform name="Label" w="190mm" layout="tb">
+        <field name="QRCode" w="__QR_MM__mm" h="__QR_MM__mm" access="readOnly">
+          <ui>
+            <barcode type="QRCode" moduleWidth="__MODULE_MM__mm" errorCorrectionLevel="__ECC__" charEncoding="UTF-8" textLocation="none"/>
+          </ui>
+          <bind match="dataRef" ref="$.QRText"/>
+        </field>
+        <field name="Caption" w="__QR_MM__mm" minH="8mm" access="readOnly">
+          <ui>
+            <textEdit multiLine="1"/>
+          </ui>
+          <font typeface="Arial" size="10pt" weight="bold"/>
+          <para hAlign="center"/>
+          <bind match="dataRef" ref="$.Caption"/>
+        </field>
+      </subform>
+    </subform>
+  </template>
+</xdp:xdp>

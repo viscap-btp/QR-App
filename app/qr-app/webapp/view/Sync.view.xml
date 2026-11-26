@@ -1,0 +1,46 @@
+<mvc:View controllerName="qr.app.controller.Sync"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:l="sap.ui.layout">
+  <Page title="{i18n>navSync}" showNavButton="true" navButtonPress=".onNavBack">
+    <content>
+      <l:Grid defaultSpan="XL3 L3 M6 S12" vSpacing="1" hSpacing="1" class="sapUiSmallMargin">
+        <VBox class="qrCard"><Text text="Connection" class="qrCardTitle"/>
+          <ObjectStatus text="{= ${app>/online} ? 'Online' : 'Offline' }" state="{= ${app>/online} ? 'Success' : 'Warning' }" icon="{= ${app>/online} ? 'sap-icon://connected' : 'sap-icon://disconnected' }"/>
+          <Text text="Last sync: {path: 'app>/lastSyncAt', formatter: '.formatter.dateTime'}"/></VBox>
+        <VBox class="qrCard"><Text text="Waiting / failed" class="qrCardTitle"/>
+          <ObjectNumber number="{app>/pending}" unit="pending" state="Warning"/>
+          <ObjectNumber number="{app>/failed}" unit="failed" state="{= ${app>/failed} > 0 ? 'Error' : 'None' }"/></VBox>
+        <VBox class="qrCard"><Text text="Offline data on this device" class="qrCardTitle"/>
+          <Text text="{sy>/records} full QR records · {sy>/index} indexed · {sy>/reserved} reserved IDs"/>
+          <Text text="Storage: {sy>/usage} of {sy>/quota}"/>
+          <Text text="{= ${sy>/persisted} ? 'Persistent storage granted' : 'Storage may be evicted by the browser under pressure' }"/></VBox>
+        <VBox class="qrCard"><Text text="Actions" class="qrCardTitle"/>
+          <Button text="Synchronize now" icon="sap-icon://synchronize" type="Emphasized" press=".onSync" enabled="{app>/online}" busy="{app>/syncing}" width="100%"/>
+          <Button text="Retry all failed" icon="sap-icon://refresh" press=".onRetryAll" enabled="{= ${app>/online} &amp;&amp; ${app>/failed} > 0 }" width="100%"/>
+          <Button text="Download all QR records" icon="sap-icon://download-from-cloud" press=".onDownloadAll" enabled="{app>/online}" width="100%"/></VBox>
+      </l:Grid>
+      <ProgressIndicator visible="{sy>/downloading}" percentValue="{sy>/pct}" displayValue="{sy>/progressText}" class="sapUiSmallMargin" width="auto"/>
+
+      <Table items="{sy>/items}" class="sapUiResponsiveMargin" width="auto" noDataText="Nothing waiting — everything on this device is synchronized">
+        <headerToolbar><OverflowToolbar><Title text="Synchronization queue (oldest first)"/><ToolbarSpacer/><Button icon="sap-icon://refresh" press=".load"/></OverflowToolbar></headerToolbar>
+        <columns>
+          <Column><Text text="Operation"/></Column><Column><Text text="QR"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Created"/></Column>
+          <Column><Text text="Status"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Last error"/></Column>
+          <Column hAlign="End" width="7rem"/>
+        </columns>
+        <items><ColumnListItem>
+          <ObjectIdentifier title="{sy>type}" text="{sy>title}"/>
+          <Link text="{sy>qrId}" press=".onOpen"/>
+          <Text text="{path: 'sy>createdAt', formatter: '.formatter.dateTime'}"/>
+          <ObjectStatus text="{= ${sy>status} + (${sy>attempts} ? ' (' + ${sy>attempts} + ' attempts)' : '') }" state="{path: 'sy>status', formatter: '.formatter.syncState'}"/>
+          <Text text="{sy>lastError}" maxLines="2"/>
+          <HBox justifyContent="End">
+            <Button icon="sap-icon://refresh" tooltip="Retry" type="Transparent" press=".onRetry" visible="{= ${sy>status} === 'failed' }"/>
+            <Button icon="sap-icon://delete" tooltip="Discard (data is lost)" type="Transparent" press=".onDiscard"/>
+          </HBox>
+        </ColumnListItem></items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

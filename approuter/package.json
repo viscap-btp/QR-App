@@ -1,0 +1,14 @@
+{
+  "name": "qr-approuter",
+  "private": true,
+  "description": "Standalone application router: XSUAA login, serves the UI from the HTML5 Application Repository, routes /odata and /qr to CAP",
+  "engines": {
+    "node": "^22.0.0 || ^24.0.0"
+  },
+  "dependencies": {
+    "@sap/approuter": "^23"
+  },
+  "scripts": {
+    "start": "node node_modules/@sap/approuter/approuter.js"
+  }
+}

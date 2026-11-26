@@ -1,0 +1,67 @@
+<mvc:View controllerName="qr.app.controller.Dashboard"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:l="sap.ui.layout">
+  <Page title="{i18n>navDashboard}" class="sapUiResponsivePadding--header" showNavButton="true" navButtonPress=".onNavBack">
+    <headerContent>
+      <Text text="{= ${dash>/fromCache} ? 'Cached ' + ${path: 'dash>/at', formatter: '.formatter.dateTime'} : '' }"/>
+      <Button icon="sap-icon://refresh" tooltip="Refresh" press=".load"/>
+    </headerContent>
+    <content>
+      <VBox class="sapUiContentPadding">
+        <VBox class="qrHero">
+          <Text text="One QR code = one permanent identity" class="qrHeroTitle"/>
+          <Text text="Generate, scan, submit information and attach documents — everything is stored against the same QR record, online or offline." class="sapUiTinyMarginTop"/>
+          <FlexBox wrap="Wrap" class="sapUiSmallMarginTop" renderType="Bare">
+            <Button text="Generate QR Code" icon="sap-icon://add-product" type="Emphasized" press=".onGo" visible="{app>/isAdmin}" class="sapUiTinyMarginEnd sapUiTinyMarginBottom"><customData><core:CustomData key="route" value="generate"/></customData></Button>
+            <Button text="Scan QR Code" icon="sap-icon://bar-code" type="Emphasized" press=".onGo" class="sapUiTinyMarginEnd sapUiTinyMarginBottom"><customData><core:CustomData key="route" value="scan"/></customData></Button>
+            <Button text="Upload QR Image" icon="sap-icon://upload" press=".onGo" class="sapUiTinyMarginEnd sapUiTinyMarginBottom"><customData><core:CustomData key="route" value="scan"/><core:CustomData key="mode" value="image"/></customData></Button>
+            <Button text="Search QR Code" icon="sap-icon://search" press=".onGo" class="sapUiTinyMarginEnd sapUiTinyMarginBottom"><customData><core:CustomData key="route" value="scan"/><core:CustomData key="mode" value="manual"/></customData></Button>
+            <Button text="QR Studio" icon="sap-icon://qr-code" press=".onGo" class="sapUiTinyMarginEnd sapUiTinyMarginBottom"><customData><core:CustomData key="route" value="studio"/></customData></Button>
+            <Button text="Manage QR Codes" icon="sap-icon://list" press=".onGo" class="sapUiTinyMarginEnd sapUiTinyMarginBottom"><customData><core:CustomData key="route" value="list"/></customData></Button>
+            <Button text="View QR History" icon="sap-icon://history" press=".onGo" class="sapUiTinyMarginEnd sapUiTinyMarginBottom"><customData><core:CustomData key="route" value="analytics"/></customData></Button>
+          </FlexBox>
+        </VBox>
+
+        <FlexBox wrap="Wrap" renderType="Bare">
+          <GenericTile header="Total QR codes" subheader="generated" class="qrKpiTile" press=".onTile"><customData><core:CustomData key="filter" value=""/></customData>
+            <TileContent><NumericContent value="{dash>/total}" icon="sap-icon://qr-code" withMargin="false"/></TileContent></GenericTile>
+          <GenericTile header="Active" class="qrKpiTile" press=".onTile"><customData><core:CustomData key="filter" value="Active"/></customData>
+            <TileContent><NumericContent value="{dash>/active}" valueColor="Good" icon="sap-icon://accept" withMargin="false"/></TileContent></GenericTile>
+          <GenericTile header="Inactive" class="qrKpiTile" press=".onTile"><customData><core:CustomData key="filter" value="Inactive"/></customData>
+            <TileContent><NumericContent value="{dash>/inactive}" valueColor="Critical" icon="sap-icon://decline" withMargin="false"/></TileContent></GenericTile>
+          <GenericTile header="Scanned" subheader="at least once" class="qrKpiTile" press=".onTile"><customData><core:CustomData key="filter" value=""/></customData>
+            <TileContent><NumericContent value="{dash>/scanned}" icon="sap-icon://bar-code" withMargin="false"/></TileContent></GenericTile>
+          <GenericTile header="Pending registration" class="qrKpiTile" press=".onTile"><customData><core:CustomData key="filter" value="PendingRegistration"/></customData>
+            <TileContent><NumericContent value="{dash>/pendingRegistration}" valueColor="Neutral" icon="sap-icon://pending" withMargin="false"/></TileContent></GenericTile>
+          <GenericTile header="Pending information" subheader="no submission yet" class="qrKpiTile" press=".onTile"><customData><core:CustomData key="filter" value=""/></customData>
+            <TileContent><NumericContent value="{dash>/pendingInformation}" valueColor="Critical" icon="sap-icon://form" withMargin="false"/></TileContent></GenericTile>
+          <GenericTile header="With documents" class="qrKpiTile" press=".onGoDocs">
+            <TileContent><NumericContent value="{dash>/withDocuments}" icon="sap-icon://documents" withMargin="false"/></TileContent></GenericTile>
+          <GenericTile header="Pending offline sync" subheader="on this device" class="qrKpiTile" press=".onGoSync">
+            <TileContent><NumericContent value="{= ${app>/pending} + ${app>/failed} }" valueColor="{= ${app>/failed} > 0 ? 'Error' : 'Neutral' }" icon="sap-icon://synchronize" withMargin="false"/></TileContent></GenericTile>
+        </FlexBox>
+
+        <l:Grid defaultSpan="XL4 L4 M6 S12" vSpacing="1" hSpacing="1">
+          <VBox class="qrCard">
+            <Text text="QR status distribution" class="qrCardTitle"/>
+            <core:HTML id="statusChart" content="&lt;div&gt;&lt;/div&gt;" preferDOM="false"/>
+          </VBox>
+          <VBox class="qrCard">
+            <Text text="Recently generated QR codes" class="qrCardTitle"/>
+            <List items="{dash>/recentGenerated}" noDataText="No QR codes yet" showSeparators="Inner">
+              <StandardListItem title="{dash>qrId}" description="{dash>label}" icon="sap-icon://qr-code"
+                info="{path: 'dash>status', formatter: '.formatter.statusText'}" infoState="{path: 'dash>status', formatter: '.formatter.statusState'}"
+                type="Navigation" press=".onOpenQr"/>
+            </List>
+          </VBox>
+          <VBox class="qrCard">
+            <Text text="Recently scanned QR codes" class="qrCardTitle"/>
+            <List items="{dash>/recentScanned}" noDataText="Nothing scanned yet" showSeparators="Inner">
+              <StandardListItem title="{dash>qrId}" description="{path: 'dash>lastScannedAt', formatter: '.formatter.dateTime'}" icon="sap-icon://bar-code"
+                info="{dash>scanCount} scans" type="Navigation" press=".onOpenQr"/>
+            </List>
+          </VBox>
+        </l:Grid>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

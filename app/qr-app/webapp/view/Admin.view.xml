@@ -1,0 +1,49 @@
+<mvc:View controllerName="qr.app.controller.Admin"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page title="{i18n>navAdmin}" showNavButton="true" navButtonPress=".onNavBack">
+    <content>
+      <IconTabBar class="sapUiResponsiveContentPadding" expandable="false">
+        <items>
+          <IconTabFilter key="cat" text="QR categories" icon="sap-icon://category">
+            <Table items="{adm>/categories}">
+              <headerToolbar><OverflowToolbar><Title text="Categories"/><ToolbarSpacer/>
+                <Button text="Add category" icon="sap-icon://add" press=".onAddCategory"/></OverflowToolbar></headerToolbar>
+              <columns><Column><Text text="Code"/></Column><Column><Text text="Name"/></Column><Column><Text text="Prefix"/></Column>
+                <Column><Text text="Item type"/></Column><Column><Text text="Next number"/></Column><Column><Text text="Public view"/></Column><Column><Text text="Active"/></Column></columns>
+              <items><ColumnListItem>
+                <Text text="{adm>code}"/><Text text="{adm>name}"/><Text text="{adm>prefix}"/><Text text="{adm>itemType}"/><Text text="{adm>nextSequence}"/>
+                <Switch state="{adm>isPublic}" change=".onCategoryFlag"><customData><core:CustomData key="field" value="isPublic"/></customData></Switch>
+                <Switch state="{adm>active}" change=".onCategoryFlag"><customData><core:CustomData key="field" value="active"/></customData></Switch>
+              </ColumnListItem></items>
+            </Table>
+          </IconTabFilter>
+          <IconTabFilter key="users" text="Users &amp; roles" icon="sap-icon://group">
+            <MessageStrip type="Information" showIcon="true" text="Roles are enforced by the identity provider (mocked users locally, XSUAA role collections on SAP BTP). This list documents users and their intended role."/>
+            <Table items="{adm>/users}">
+              <headerToolbar><OverflowToolbar><Title text="Users"/><ToolbarSpacer/><Button text="Add user" icon="sap-icon://add" press=".onAddUser"/></OverflowToolbar></headerToolbar>
+              <columns><Column><Text text="User ID"/></Column><Column><Text text="Name"/></Column><Column><Text text="E-mail"/></Column><Column><Text text="Role"/></Column><Column><Text text="Active"/></Column></columns>
+              <items><ColumnListItem><Text text="{adm>userId}"/><Text text="{adm>name}"/><Text text="{adm>email}"/><Text text="{adm>role}"/><Text text="{path: 'adm>active', formatter: '.formatter.yesNo'}"/></ColumnListItem></items>
+            </Table>
+          </IconTabFilter>
+          <IconTabFilter key="audit" text="Audit log" icon="sap-icon://customer-history">
+            <Table items="{adm>/audit}" growing="true" growingThreshold="30">
+              <columns><Column><Text text="When"/></Column><Column><Text text="User"/></Column><Column><Text text="Entity"/></Column><Column><Text text="Key"/></Column><Column><Text text="Action"/></Column><Column minScreenWidth="Desktop" demandPopin="true"><Text text="Details"/></Column></columns>
+              <items><ColumnListItem>
+                <Text text="{path: 'adm>at', formatter: '.formatter.dateTime'}"/><Text text="{adm>user}"/><Text text="{adm>entity}"/><Text text="{adm>entityKey}"/><Text text="{adm>action}"/><Text text="{adm>details}" maxLines="2"/>
+              </ColumnListItem></items>
+            </Table>
+          </IconTabFilter>
+          <IconTabFilter key="device" text="Device &amp; settings" icon="sap-icon://action-settings">
+            <VBox class="sapUiSmallMargin">
+              <ObjectAttribute title="Authentication mode" text="{app>/config/authMode}"/>
+              <ObjectAttribute title="Max. file size" text="{app>/config/maxFileSizeMB} MB (server limit: cds.qr.maxFileSizeMB)"/>
+              <ObjectAttribute title="Allowed file types" text="{= ${app>/config/allowedExtensions}.join(', ') }"/>
+              <ObjectAttribute title="Auto-sync interval" text="{app>/config/syncIntervalSeconds} s"/>
+              <Button text="Clear offline cache on this device" icon="sap-icon://delete" type="Reject" press=".onClearCache" class="sapUiSmallMarginTop"/>
+            </VBox>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>

@@ -1,0 +1,207 @@
+<mvc:View controllerName="qr.app.controller.QRDetail"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:uxap="sap.uxap" xmlns:f="sap.ui.layout.form" xmlns:l="sap.ui.layout">
+  <Page id="detailPage" showHeader="false" enableScrolling="false">
+    <VBox visible="{= !!${d>/missing} }" class="sapUiMediumMargin" alignItems="Center">
+      <IllustratedMessage illustrationType="{= ${d>/missingOffline} ? 'sapIllus-NoActivities' : 'sapIllus-PageNotFound' }"
+        title="{= ${d>/missingOffline} ? 'Not available offline' : 'QR record not found' }" description="{d>/missing}">
+        <additionalContent>
+          <Button text="Scan another QR" icon="sap-icon://bar-code" type="Emphasized" press=".onGoScan"/>
+          <Button text="Retry" icon="sap-icon://refresh" press=".onRefresh"/>
+        </additionalContent>
+      </IllustratedMessage>
+    </VBox>
+
+    <uxap:ObjectPageLayout id="opl" visible="{= !${d>/missing} &amp;&amp; !!${d>/qr} }" upperCaseAnchorBar="false" showFooter="false" height="100%">
+      <uxap:headerTitle>
+        <uxap:ObjectPageDynamicHeaderTitle>
+          <uxap:navigationActions>
+            <Button icon="sap-icon://nav-back" type="Transparent" press=".onNavBack" tooltip="Back"/>
+          </uxap:navigationActions>
+          <uxap:heading><Title text="{d>/qr/qrId}" wrapping="true"/></uxap:heading>
+          <uxap:expandedContent><Text text="{d>/item/name} · {d>/category/name}"/></uxap:expandedContent>
+          <uxap:snappedContent><Text text="{d>/item/name}"/></uxap:snappedContent>
+          <uxap:actions>
+            <Button text="New submission" icon="sap-icon://add-document" type="Emphasized" press=".onNewSubmission" enabled="{d>/canSubmit}"/>
+            <Button text="Upload documents" icon="sap-icon://upload" press=".onUploadDocs" enabled="{d>/canSubmit}"/>
+            <Button text="Print label" icon="sap-icon://print" press=".onPrint"/>
+            <Button text="Share" icon="sap-icon://share-2" press=".onShare"/>
+            <MenuButton text="Manage" icon="sap-icon://action-settings" visible="{app>/isAdmin}">
+              <menu><Menu itemSelected=".onManage">
+                <MenuItem text="Change status" icon="sap-icon://status-in-process" key="status"/>
+                <MenuItem text="Edit master data" icon="sap-icon://edit" key="edit"/>
+                <MenuItem text="Reassign to other equipment/product" icon="sap-icon://journey-change" key="reassign"/>
+                <MenuItem text="Regenerate / reprint QR" icon="sap-icon://qr-code" key="regenerate"/>
+              </Menu></menu>
+            </MenuButton>
+            <Button icon="sap-icon://refresh" tooltip="Refresh" press=".onRefresh"/>
+          </uxap:actions>
+        </uxap:ObjectPageDynamicHeaderTitle>
+      </uxap:headerTitle>
+
+      <uxap:headerContent>
+        <FlexBox wrap="Wrap" alignItems="Start" renderType="Bare">
+          <VBox class="sapUiMediumMarginEnd qrImageBox">
+            <Image src="{d>/png}" width="9rem" height="9rem" alt="QR code"/>
+          </VBox>
+          <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+            <ObjectStatus title="Status" text="{path: 'd>/qr/status', formatter: '.formatter.statusText'}" state="{path: 'd>/qr/status', formatter: '.formatter.statusState'}" inverted="true"/>
+            <ObjectAttribute title="Scans" text="{d>/qr/scanCount}"/>
+            <ObjectAttribute title="Last scanned" text="{path: 'd>/qr/lastScannedAt', formatter: '.formatter.dateTime'}"/>
+            <ObjectAttribute title="Created" text="{path: 'd>/qr/createdAt', formatter: '.formatter.dateTime'}"/>
+          </VBox>
+          <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+            <ObjectAttribute title="Equipment / Product ID" text="{= ${d>/item/equipmentId} || ${d>/item/productId} }"/>
+            <ObjectAttribute title="Serial number" text="{d>/item/serialNumber}"/>
+            <ObjectAttribute title="Location" text="{d>/item/location}"/>
+            <ObjectAttribute title="Department" text="{d>/item/department}"/>
+          </VBox>
+          <VBox class="sapUiSmallMarginBottom">
+            <ObjectStatus visible="{d>/fromCache}" text="Offline copy from {path: 'd>/cachedAt', formatter: '.formatter.dateTime'}" state="Warning" icon="sap-icon://disconnected"/>
+            <ObjectStatus visible="{= ${d>/pending}.length > 0 }" text="{= ${d>/pending}.length } item(s) waiting for sync" state="Information" icon="sap-icon://synchronize"/>
+            <ObjectStatus visible="{= ${d>/qr/status} !== 'Active' }" text="View only — submissions blocked while {d>/qr/status}" state="Error" icon="sap-icon://locked"/>
+            <ObjectStatus visible="{= !${app>/isTechnician} }" text="Viewer role — read only" state="None" icon="sap-icon://show"/>
+          </VBox>
+        </FlexBox>
+      </uxap:headerContent>
+
+      <uxap:sections>
+        <uxap:ObjectPageSection title="QR information">
+          <uxap:subSections><uxap:ObjectPageSubSection>
+            <f:SimpleForm editable="false" layout="ColumnLayout" columnsM="2" columnsL="3">
+              <Label text="QR identifier"/><Text text="{d>/qr/qrId}"/>
+              <Label text="QR URL"/><Link text="{d>/qr/url}" href="{d>/qr/url}" target="_blank" wrapping="true"/>
+              <Label text="Category"/><Text text="{d>/category/name}"/>
+              <Label text="Status"/><ObjectStatus text="{path: 'd>/qr/status', formatter: '.formatter.statusText'}" state="{path: 'd>/qr/status', formatter: '.formatter.statusState'}"/>
+              <Label text="Print version"/><Text text="{d>/qr/printVersion}"/>
+              <Label text="Record version"/><Text text="{d>/qr/version}"/>
+              <Label text="Scan count"/><Text text="{d>/qr/scanCount}"/>
+              <Label text="Created by"/><Text text="{d>/qr/createdBy}"/>
+              <Label text="Download"/>
+              <Button text="PNG" icon="sap-icon://download" press=".onPng"/>
+              <Button text="SVG" icon="sap-icon://download" press=".onSvg"/>
+            </f:SimpleForm>
+          </uxap:ObjectPageSubSection></uxap:subSections>
+        </uxap:ObjectPageSection>
+
+        <uxap:ObjectPageSection title="{= ${d>/qr/itemType} === 'Product' ? 'Product' : 'Equipment' } information">
+          <uxap:subSections><uxap:ObjectPageSubSection>
+            <f:SimpleForm editable="false" layout="ColumnLayout" columnsM="2" columnsL="3">
+              <Label text="Name"/><Text text="{d>/item/name}"/>
+              <Label text="Manufacturer"/><Text text="{d>/item/manufacturer}"/>
+              <Label text="Model"/><Text text="{d>/item/model}"/>
+              <Label text="Serial number"/><Text text="{d>/item/serialNumber}"/>
+              <Label text="Description"/><Text text="{d>/item/description}"/>
+              <Label text="Location"/><Text text="{d>/item/location}"/>
+              <Label text="Department"/><Text text="{d>/item/department}"/>
+              <Label text="Purchase date"/><Text text="{path: 'd>/item/purchaseDate', formatter: '.formatter.date'}"/>
+              <Label text="Installation date"/><Text text="{path: 'd>/item/installationDate', formatter: '.formatter.date'}"/>
+              <Label text="Warranty until"/><Text text="{path: 'd>/item/warrantyUntil', formatter: '.formatter.date'}"/>
+              <Label text="Warranty information"/><Text text="{d>/item/warrantyInfo}"/>
+            </f:SimpleForm>
+            <MessageStrip visible="{= !${d>/item} }" text="No equipment/product is linked yet (pending registration)." type="Information" showIcon="true"/>
+          </uxap:ObjectPageSubSection></uxap:subSections>
+        </uxap:ObjectPageSection>
+
+        <uxap:ObjectPageSection title="Additional information">
+          <uxap:subSections><uxap:ObjectPageSubSection>
+            <l:Grid defaultSpan="XL6 L6 M12 S12" hSpacing="1">
+              <VBox class="qrCard">
+                <Text text="Custom fields" class="qrCardTitle"/>
+                <List items="{d>/customList}" noDataText="No custom fields" showSeparators="Inner">
+                  <DisplayListItem label="{d>key}" value="{d>value}"/>
+                </List>
+              </VBox>
+              <VBox class="qrCard">
+                <Text text="Latest inspection / maintenance" class="qrCardTitle"/>
+                <ObjectAttribute title="Inspected" text="{path: 'd>/inspections/0/inspectionDate', formatter: '.formatter.date'} · {d>/inspections/0/condition} · {d>/inspections/0/technician}"/>
+                <ObjectAttribute title="Next inspection" text="{path: 'd>/inspections/0/nextInspectionDate', formatter: '.formatter.date'}"/>
+                <ObjectAttribute title="Maintenance" text="{path: 'd>/maintenance/0/maintenanceDate', formatter: '.formatter.date'} · {d>/maintenance/0/status}"/>
+              </VBox>
+            </l:Grid>
+          </uxap:ObjectPageSubSection></uxap:subSections>
+        </uxap:ObjectPageSection>
+
+        <uxap:ObjectPageSection title="Submissions ({= ${d>/submissionsAll}.length })">
+          <uxap:subSections><uxap:ObjectPageSubSection>
+            <List items="{d>/submissionsAll}" noDataText="No information submitted yet" growing="true" growingThreshold="20">
+              <CustomListItem>
+                <HBox class="sapUiSmallMargin" justifyContent="SpaceBetween" wrap="Wrap">
+                  <VBox>
+                    <HBox alignItems="Center">
+                      <core:Icon src="{= ${d>pending} ? 'sap-icon://pending' : 'sap-icon://form' }" class="sapUiTinyMarginEnd"/>
+                      <Title text="{d>submissionType}" level="H5"/>
+                    </HBox>
+                    <Text text="{d>submittedBy} · {path: 'd>submittedAt', formatter: '.formatter.dateTime'}"/>
+                    <Text text="{path: 'd>fields', formatter: '.formatter.fieldsText'}" wrapping="true" class="sapUiTinyMarginTop"/>
+                    <Text text="{d>remarks}" wrapping="true" visible="{= !!${d>remarks} }"/>
+                  </VBox>
+                  <VBox alignItems="End">
+                    <ObjectStatus visible="{= !!${d>pending} }" text="{= ${d>syncStatus} === 'failed' ? 'Sync failed' : 'Waiting for sync' }" state="{= ${d>syncStatus} === 'failed' ? 'Error' : 'Warning' }" icon="sap-icon://synchronize"/>
+                    <ObjectStatus visible="{= !${d>pending} }" text="{d>source}" icon="{path: 'd>source', formatter: '.formatter.sourceIcon'}"/>
+                    <ObjectStatus visible="{= !!${d>conflict} }" text="Conflict: record changed meanwhile" state="Warning" icon="sap-icon://alert" tooltip="{d>conflictNote}"/>
+                  </VBox>
+                </HBox>
+              </CustomListItem>
+            </List>
+          </uxap:ObjectPageSubSection></uxap:subSections>
+        </uxap:ObjectPageSection>
+
+        <uxap:ObjectPageSection title="Documents ({= ${d>/documentsAll}.length })">
+          <uxap:subSections><uxap:ObjectPageSubSection>
+            <Table items="{d>/documentsAll}" noDataText="No documents uploaded">
+              <columns>
+                <Column><Text text="File"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Type"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Uploaded"/></Column>
+                <Column hAlign="End"><Text text="Size"/></Column>
+                <Column hAlign="End" width="8rem"/>
+              </columns>
+              <items><ColumnListItem>
+                <HBox alignItems="Center"><core:Icon src="{parts: ['d>mimeType', 'd>fileName'], formatter: '.formatter.docIcon'}" class="sapUiTinyMarginEnd"/><Text text="{d>fileName}"/></HBox>
+                <Text text="{d>docType}"/>
+                <VBox>
+                  <Text text="{d>uploadedBy} · {path: 'd>uploadedAt', formatter: '.formatter.dateTime'}" visible="{= !${d>pending} }"/>
+                  <ObjectStatus visible="{= !!${d>pending} }" text="{= (${d>syncStatus} === 'failed' ? 'Upload failed' : 'Waiting for upload') + (${d>progress} ? ' ' + ${d>progress} + '%' : '') }" state="{= ${d>syncStatus} === 'failed' ? 'Error' : 'Warning' }"/>
+                </VBox>
+                <Text text="{path: 'd>size', formatter: '.formatter.bytes'}"/>
+                <HBox justifyContent="End">
+                  <Button icon="sap-icon://show" tooltip="Preview" type="Transparent" press=".onPreviewDoc"/>
+                  <Button icon="sap-icon://download" tooltip="Download" type="Transparent" press=".onDownloadDoc"/>
+                </HBox>
+              </ColumnListItem></items>
+            </Table>
+          </uxap:ObjectPageSubSection></uxap:subSections>
+        </uxap:ObjectPageSection>
+
+        <uxap:ObjectPageSection title="History">
+          <uxap:subSections><uxap:ObjectPageSubSection>
+            <IconTabBar expandable="false">
+              <items>
+                <IconTabFilter key="scans" text="Scans ({= ${d>/scans}.length })" icon="sap-icon://bar-code">
+                  <List items="{d>/scans}" noDataText="Never scanned" growing="true" growingThreshold="15">
+                    <StandardListItem title="{path: 'd>scannedAt', formatter: '.formatter.dateTime'}" description="{= ${d>scannedBy} + ' · ' + ${d>method} + (${d>offline} ? ' · offline' : '') }" info="{d>result}" icon="sap-icon://bar-code"/>
+                  </List>
+                </IconTabFilter>
+                <IconTabFilter key="lifecycle" text="Lifecycle" icon="sap-icon://history">
+                  <List items="{d>/statusHistory}" noDataText="No lifecycle events">
+                    <StandardListItem title="{= ${d>action} + (${d>toStatus} ? ': ' + (${d>fromStatus} ? ${d>fromStatus} + ' → ' : '') + ${d>toStatus} : '') }" description="{d>changedBy} · {path: 'd>changedAt', formatter: '.formatter.dateTime'} · {d>reason}" info="{d>details}" icon="sap-icon://journey-arrive"/>
+                  </List>
+                </IconTabFilter>
+                <IconTabFilter key="inspections" text="Inspections ({= ${d>/inspections}.length })" icon="sap-icon://inspection">
+                  <List items="{d>/inspections}" noDataText="No inspections">
+                    <StandardListItem title="{path: 'd>inspectionDate', formatter: '.formatter.date'} · {d>condition}" description="{d>technician} · next: {path: 'd>nextInspectionDate', formatter: '.formatter.date'}" info="{d>remarks}"/>
+                  </List>
+                </IconTabFilter>
+                <IconTabFilter key="maintenance" text="Maintenance ({= ${d>/maintenance}.length })" icon="sap-icon://wrench">
+                  <List items="{d>/maintenance}" noDataText="No maintenance records">
+                    <StandardListItem title="{path: 'd>maintenanceDate', formatter: '.formatter.date'} · {d>status}" description="{d>technician}" info="{d>remarks}"/>
+                  </List>
+                </IconTabFilter>
+              </items>
+            </IconTabBar>
+          </uxap:ObjectPageSubSection></uxap:subSections>
+        </uxap:ObjectPageSection>
+      </uxap:sections>
+    </uxap:ObjectPageLayout>
+  </Page>
+</mvc:View>

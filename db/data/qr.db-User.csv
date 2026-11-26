@@ -1,0 +1,4 @@
+userId;name;email;role;active
+admin;Administrator;admin@example.com;Admin;true
+tech;Field Technician;tech@example.com;Technician;true
+viewer;Ward Viewer;viewer@example.com;Viewer;true

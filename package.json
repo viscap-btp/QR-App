@@ -1,0 +1,101 @@
+{
+  "name": "qr-medical-equipment",
+  "version": "1.0.0",
+  "description": "QR-centric Medical Equipment Management System (SAP CAP Node.js + SAPUI5/Fiori, offline-first)",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0"
+  },
+  "dependencies": {
+    "@cap-js/hana": "^3",
+    "@sap/cds": "^10",
+    "@sap/xssec": "^4",
+    "express": "^4"
+  },
+  "devDependencies": {
+    "@cap-js/sqlite": "^3",
+    "@sap/cds-dk": "^10",
+    "@zxing/library": "^0.23.0",
+    "jszip": "^3.10.2",
+    "qrcode-generator": "^2.0.4",
+    "xlsx": "^0.18.5",
+    "zxing-wasm": "^3.1.7"
+  },
+  "scripts": {
+    "start": "cds-serve",
+    "watch": "cds watch",
+    "deploy:sqlite": "cds deploy --to sqlite:db/qr.sqlite",
+    "dev": "npm run deploy:sqlite && cds-serve",
+    "vendor": "node scripts/vendor-libs.js",
+    "test:api": "node test/api-e2e.test.js",
+    "build:btp": "mbt build -t mta_archives",
+    "deploy:btp": "cf deploy mta_archives/qr-medical-equipment_1.0.0.mtar",
+    "docs": "node scripts/gen-approach-docs.js",
+    "mock:forms": "node test/mock-forms-service.js",
+    "sw": "node scripts/update-sw.js"
+  },
+  "cds": {
+    "server": {
+      "body_parser": {
+        "limit": "30mb"
+      }
+    },
+    "qr": {
+      "baseUrl": "http://localhost:4004",
+      "maxFileSizeMB": 20,
+      "allowedExtensions": [
+        "pdf",
+        "doc",
+        "docx",
+        "xls",
+        "xlsx",
+        "jpg",
+        "jpeg",
+        "png"
+      ]
+    },
+    "requires": {
+      "db": {
+        "kind": "sqlite",
+        "credentials": {
+          "url": "db/qr.sqlite"
+        }
+      },
+      "auth": {
+        "kind": "mocked",
+        "users": {
+          "admin": {
+            "password": "admin",
+            "roles": [
+              "Admin",
+              "Technician",
+              "Viewer"
+            ]
+          },
+          "tech": {
+            "password": "tech",
+            "roles": [
+              "Technician",
+              "Viewer"
+            ]
+          },
+          "viewer": {
+            "password": "viewer",
+            "roles": [
+              "Viewer"
+            ]
+          }
+        }
+      },
+      "[production]": {
+        "db": {
+          "kind": "hana"
+        },
+        "auth": {
+          "kind": "xsuaa"
+        }
+      }
+    }
+  }
+}

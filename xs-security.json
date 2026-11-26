@@ -1,0 +1,23 @@
+{
+  "xsappname": "qr-medical-equipment",
+  "tenant-mode": "dedicated",
+  "description": "QR Equipment Manager roles",
+  "scopes": [
+    { "name": "$XSAPPNAME.Admin", "description": "Generate and manage QR codes, master data, users, all reports" },
+    { "name": "$XSAPPNAME.Technician", "description": "Scan, submit information, upload documents" },
+    { "name": "$XSAPPNAME.Viewer", "description": "Scan and view authorized information" }
+  ],
+  "role-templates": [
+    { "name": "Admin", "scope-references": ["$XSAPPNAME.Admin", "$XSAPPNAME.Technician", "$XSAPPNAME.Viewer"] },
+    { "name": "Technician", "scope-references": ["$XSAPPNAME.Technician", "$XSAPPNAME.Viewer"] },
+    { "name": "Viewer", "scope-references": ["$XSAPPNAME.Viewer"] }
+  ],
+  "role-collections": [
+    { "name": "QR_Administrator", "role-template-references": ["$XSAPPNAME.Admin"] },
+    { "name": "QR_Technician", "role-template-references": ["$XSAPPNAME.Technician"] },
+    { "name": "QR_Viewer", "role-template-references": ["$XSAPPNAME.Viewer"] }
+  ],
+  "oauth2-configuration": {
+    "redirect-uris": ["https://*.hana.ondemand.com/**", "https://*.applicationstudio.cloud.sap/**"]
+  }
+}

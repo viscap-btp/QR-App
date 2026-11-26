@@ -1,0 +1,45 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:l="sap.ui.layout">
+  <!-- SAP Standard approach: QR code GENERATION via SAP Forms Service by Adobe -->
+  <MessageStrip text="{= ${sv>/forms/configured} ? 'SAP Forms Service by Adobe connected (' + ${sv>/forms/source} + ': ' + ${sv>/forms/host} + ')' : (${sv>/forms/message} || 'Checking SAP Forms Service by Adobe…') }"
+    type="{= ${sv>/forms/configured} ? 'Success' : 'Warning' }" showIcon="true" class="sapUiSmallMarginBottom"/>
+  <l:Grid defaultSpan="XL6 L6 M12 S12" hSpacing="1" vSpacing="1">
+    <VBox class="qrCard">
+      <Text text="Try it: render a QR label on SAP BTP" class="qrCardTitle"/>
+      <Label text="QR content" required="true" labelFor="sapGenContent"/>
+      <TextArea id="sapGenContent" value="{sv>/gen/content}" valueLiveUpdate="true" rows="4" width="100%" growing="true" growingMaxLines="10"
+        placeholder="Text, link or data to encode (up to 2,331 bytes at error correction M)"/>
+      <Label text="Caption under the QR code"/>
+      <Input value="{sv>/gen/caption}" maxLength="80"/>
+      <Label text="Printed size"/>
+      <SegmentedButton selectedKey="{sv>/gen/size}" width="100%">
+        <items>
+          <SegmentedButtonItem key="auto" text="Auto (by data)"/>
+          <SegmentedButtonItem key="s" text="Small"/>
+          <SegmentedButtonItem key="m" text="Medium"/>
+          <SegmentedButtonItem key="l" text="Large"/>
+        </items>
+      </SegmentedButton>
+      <Label text="Error correction"/>
+      <Select selectedKey="{sv>/gen/ecc}" width="100%">
+        <core:Item key="L" text="L – 7% (most data)"/>
+        <core:Item key="M" text="M – 15% (recommended)"/>
+        <core:Item key="Q" text="Q – 25%"/>
+        <core:Item key="H" text="H – 30% (dirty labels)"/>
+      </Select>
+      <Button text="Render with SAP Forms Service" icon="sap-icon://pdf-attachment" type="Emphasized" press=".onSapRender"
+        enabled="{= !!${sv>/forms/configured} &amp;&amp; ${app>/online} &amp;&amp; ${app>/isTechnician} }" class="sapUiSmallMarginTop"/>
+      <Text text="Needs a connection, the CAP backend and SAP Forms Service by Adobe. Technician or Admin role." class="sapUiTinyMarginTop"/>
+    </VBox>
+    <VBox class="qrCard">
+      <Text text="Result (PDF from SAP Forms Service, stored in SAP HANA Cloud)" class="qrCardTitle"/>
+      <IllustratedMessage visible="{= !${sv>/gen/resultId} }" illustrationType="sapIllus-NoData" illustrationSize="Spot"
+        title="No label rendered yet" description="Rendered labels are saved in HANA and listed on the Storage tab."/>
+      <VBox visible="{= !!${sv>/gen/resultId} }">
+        <ObjectStatus title="Stored as" text="{sv>/gen/resultId}" state="Success" icon="sap-icon://database"/>
+        <ObjectAttribute title="QR size" text="{sv>/gen/result/sizeClass} — version {sv>/gen/result/qrVersion} — printed {sv>/gen/result/labelSizeMm} mm"/>
+        <core:HTML id="sapPdfHost" preferDOM="false"/>
+        <Button text="Download PDF" icon="sap-icon://download" press=".onSapDownloadResult" class="sapUiSmallMarginTop"/>
+      </VBox>
+    </VBox>
+  </l:Grid>
+</core:FragmentDefinition>

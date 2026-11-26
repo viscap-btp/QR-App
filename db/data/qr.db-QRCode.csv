@@ -1,0 +1,5 @@
+qrId;category_code;status;url;itemType;equipment_ID;label;printVersion;version;scanCount;customFields
+QR-EQP-10001;MACHINE;Active;;Equipment;9b1c1a10-0000-4000-8000-000000000001;MRI Machine - EQP-10001;1;1;0;{"Asset Tag":"HOSP-A-0101"}
+QR-EQP-10002;MACHINE;Active;;Equipment;9b1c1a10-0000-4000-8000-000000000002;CT Scanner - EQP-10002;1;1;0;{}
+QR-EQP-10003;MACHINE;Inactive;;Equipment;9b1c1a10-0000-4000-8000-000000000003;Ventilator - EQP-10003;1;1;0;{}
+QR-MEQ-20001;EQUIP;PendingRegistration;;Equipment;9b1c1a10-0000-4000-8000-000000000004;Patient Monitor - MEQ-20001;1;1;0;{}

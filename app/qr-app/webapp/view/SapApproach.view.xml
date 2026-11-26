@@ -1,0 +1,25 @@
+<mvc:View controllerName="qr.app.controller.SapApproach"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page title="SAP Standard Approach">
+    <content>
+      <MessageStrip type="Information" showIcon="true" class="sapUiSmallMargin"
+        text="Uses only SAP products: SAP Forms Service by Adobe (generation), SAPUI5 sap.ndc.BarcodeScanner (scanning), SAP HANA Cloud via SAP CAP and the SAPUI5 OData V4 model (storage)."/>
+      <IconTabBar id="sapTabs" selectedKey="{sv>/tab}" select=".onTabSelect" expandable="false" headerMode="Inline" class="sapUiResponsiveContentPadding">
+        <items>
+          <IconTabFilter key="generation" text="QR Code Generation" icon="sap-icon://add-product">
+            <core:Fragment fragmentName="qr.app.fragment.sap.Generation" type="XML"/>
+            <VBox id="docsSapGeneration" class="sapUiMediumMarginTop"/>
+          </IconTabFilter>
+          <IconTabFilter key="scanning" text="QR Code Scanning" icon="sap-icon://bar-code">
+            <core:Fragment fragmentName="qr.app.fragment.sap.Scanning" type="XML"/>
+            <VBox id="docsSapScanning" class="sapUiMediumMarginTop"/>
+          </IconTabFilter>
+          <IconTabFilter key="storage" text="QR Code Storage" icon="sap-icon://database">
+            <core:Fragment fragmentName="qr.app.fragment.sap.Storage" type="XML"/>
+            <VBox id="docsSapStorage" class="sapUiMediumMarginTop"/>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>

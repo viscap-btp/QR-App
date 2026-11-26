@@ -1,0 +1,10 @@
+{
+  "name": "QR Equipment Manager",
+  "short_name": "QR Equipment",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f6f7",
+  "theme_color": "#0a6ed1",
+  "icons": [{ "src": "img/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

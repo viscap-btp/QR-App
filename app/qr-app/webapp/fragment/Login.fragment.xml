@@ -1,0 +1,15 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:f="sap.ui.layout.form">
+  <Dialog id="loginDialog" title="Sign in" contentWidth="24rem" escapeHandler=".onLoginEscape" type="Message">
+    <f:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" columnsM="1">
+      <Label text="User" required="true"/>
+      <Input id="loginUser" value="{login>/user}" valueLiveUpdate="true" autocomplete="false" submit=".onLogin"/>
+      <Label text="Password" required="true"/>
+      <Input id="loginPass" value="{login>/pass}" valueLiveUpdate="true" type="Password" submit=".onLogin"/>
+    </f:SimpleForm>
+    <MessageStrip type="Information" showIcon="true" class="sapUiSmallMarginTop"
+      text="The SAP approach needs sign-in (backend, SAP HANA Cloud, SAP Forms Service). The Non-SAP approach works without it. Local users: admin/admin, tech/tech, viewer/viewer. On SAP BTP, XSUAA handles sign-in."/>
+    <MessageStrip type="Error" showIcon="true" visible="{= !!${login>/error} }" text="{login>/error}" class="sapUiSmallMarginTop"/>
+    <beginButton><Button text="Sign in" type="Emphasized" press=".onLogin" busy="{login>/busy}"/></beginButton>
+    <endButton><Button text="Continue without sign-in (Non-SAP only)" press=".onLoginSkip"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

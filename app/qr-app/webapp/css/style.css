@@ -1,0 +1,37 @@
+/* Light, pictorial styling (sap_horizon). No dark backgrounds. */
+.qrKpiTile { margin: 0 1rem 1rem 0; }
+.qrSectionTitle { margin: 1.5rem 0 .5rem 0; }
+.qrCard { background: #fff; border-radius: .75rem; box-shadow: 0 0 0 1px rgba(34,53,72,.08), 0 2px 6px rgba(34,53,72,.06); padding: 1rem; height: 100%; box-sizing: border-box; }
+.qrCardTitle { font-weight: 700; font-size: 1rem; color: #1d2d3e; margin-bottom: .75rem; display: block; }
+.qrImageBox { background: #fff; border: 1px solid #e5e5e5; border-radius: .5rem; padding: .5rem; display: inline-block; }
+.qrImageBox img { image-rendering: pixelated; }
+.qrHero { background: linear-gradient(135deg, #e8f2ff 0%, #f5faff 100%); border-radius: .75rem; padding: 1.25rem; margin-bottom: 1rem; }
+.qrHeroTitle { font-size: 1.5rem; font-weight: 700; color: #0a3d6e; }
+.qrVideoWrap { position: relative; width: 100%; max-width: 640px; aspect-ratio: 4 / 3; background: #eef3f8; border-radius: .75rem; overflow: hidden; margin: 0 auto; }
+.qrVideoWrap video { width: 100%; height: 100%; object-fit: cover; }
+.qrVideoFrame { position: absolute; inset: 15%; border: 3px solid rgba(10,110,209,.85); border-radius: 1rem; box-shadow: 0 0 0 9999px rgba(255,255,255,.25); pointer-events: none; }
+.qrVideoHint { position: absolute; bottom: .5rem; left: 0; right: 0; text-align: center; color: #0a3d6e; font-weight: 600; text-shadow: 0 0 4px #fff; }
+.qrOfflineStrip { background: #fff4e5; border-bottom: 1px solid #f5c26b; }
+
+/* SVG charts */
+.qrChart { width: 100%; }
+.qrChartEmpty { color: #6a6d70; padding: 2rem; text-align: center; }
+.qrDonut { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
+.qrDonutTotal { font-size: 26px; font-weight: 700; fill: #1d2d3e; }
+.qrDonutLabel { font-size: 11px; fill: #6a6d70; }
+.qrLegend { display: flex; flex-direction: column; gap: .35rem; font-size: .875rem; color: #32363a; }
+.qrLegendRow { flex-direction: row; flex-wrap: wrap; gap: 1rem; margin-top: .25rem; }
+.qrLegendItem span { display: inline-block; width: .75rem; height: .75rem; border-radius: 3px; margin-right: .4rem; vertical-align: middle; }
+.qrBarRow { display: grid; grid-template-columns: minmax(6rem, 38%) 1fr 3rem; align-items: center; gap: .5rem; margin: .35rem 0; font-size: .875rem; }
+.qrBarLabel { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #32363a; }
+.qrBarTrack { background: #eef3f8; height: .8rem; border-radius: .4rem; overflow: hidden; }
+.qrBarFill { height: 100%; border-radius: .4rem; }
+.qrBarValue { text-align: right; font-weight: 600; }
+.qrGrid { stroke: #e5e8eb; stroke-width: 1; }
+.qrAxis { font-size: 10px; fill: #6a6d70; }
+
+/* Implementation / code blocks (light background, readable on phones) */
+.qrCodeBlock { background: #f5f7fa; border: 1px solid #e1e6eb; border-radius: .5rem; padding: .75rem 1rem; margin: .25rem 0; overflow: auto; max-height: 32rem;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-size: .8rem; line-height: 1.45; color: #1d2d3e; white-space: pre; }
+.qrCompareYes { color: #107e3e; font-weight: 600; }
+.qrCompareNo { color: #bb0000; font-weight: 600; }

@@ -1,0 +1,36 @@
+# Production build for the SAP BTP HTML5 Application Repository:
+#   npm run build:cf  ->  dist/qrapp.zip  (picked up by the qr-app-content module in mta.yaml)
+specVersion: "3.0"
+metadata:
+  name: qr.app
+type: application
+framework:
+  name: SAPUI5         # build only; the runtime comes from the SAPUI5 CDN
+  version: "1.120.51"
+  libraries:
+    - name: sap.m
+    - name: sap.ndc
+    - name: sap.f
+    - name: sap.tnt
+    - name: sap.ui.core
+    - name: sap.ui.layout
+    - name: sap.ui.unified
+    - name: sap.uxap
+builder:
+  resources:
+    excludes:
+      - "/test/**"
+      - "/localService/**"
+  minification:
+    excludes:
+      - "qr/app/lib/**"     # vendored libraries are already minified and loaded via <script>
+      - "qr/app/sw.js"      # keep the service worker readable and unbundled
+  componentPreload:
+    excludes:
+      - "qr/app/lib/**"
+      - "qr/app/sw.js"
+  customTasks:
+    - name: ui5-task-zipper
+      afterTask: generateCachebusterInfo
+      configuration:
+        archiveName: qrapp      # webapp/xs-app.json is part of the build output already

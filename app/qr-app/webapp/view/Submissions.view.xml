@@ -1,0 +1,35 @@
+<mvc:View controllerName="qr.app.controller.Submissions"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page title="{i18n>navSubmissions}" showNavButton="true" navButtonPress=".onNavBack">
+    <content>
+      <MessageStrip visible="{= !${app>/online} }" type="Warning" showIcon="true" class="sapUiSmallMargin" text="Offline: only submissions waiting on this device are shown."/>
+      <Table id="subTable" items="{s>/rows}" growing="true" growingThreshold="50" class="sapUiResponsiveMargin" width="auto" sticky="ColumnHeaders,HeaderToolbar">
+        <headerToolbar><OverflowToolbar>
+          <Title text="Submissions ({= ${s>/rows}.length })"/><ToolbarSpacer/>
+          <SearchField width="14rem" placeholder="QR ID or user" liveChange=".onSearch"/>
+          <Select selectedKey="{s>/type}" change=".load" width="10rem">
+            <core:Item key="" text="All types"/><core:Item key="Inspection" text="Inspection"/><core:Item key="Maintenance" text="Maintenance"/><core:Item key="General" text="General"/>
+          </Select>
+          <CheckBox text="Conflicts only" selected="{s>/conflictsOnly}" select=".load"/>
+          <Button icon="sap-icon://excel-attachment" tooltip="Export CSV" press=".onExport"/>
+          <Button icon="sap-icon://refresh" press=".load"/>
+        </OverflowToolbar></headerToolbar>
+        <columns>
+          <Column><Text text="QR"/></Column><Column><Text text="Type"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Submitted by"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Captured"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="Remarks"/></Column>
+          <Column><Text text="Source"/></Column>
+        </columns>
+        <items><ColumnListItem type="Navigation" press=".onOpen" highlight="{= ${s>conflict} ? 'Warning' : ${s>pending} ? 'Information' : 'None' }">
+          <ObjectIdentifier title="{s>qrId}"/>
+          <Text text="{s>submissionType}"/>
+          <Text text="{s>submittedBy}"/>
+          <Text text="{path: 's>submittedAt', formatter: '.formatter.dateTime'}"/>
+          <Text text="{s>remarks}" maxLines="2"/>
+          <ObjectStatus text="{= (${s>pending} ? 'waiting for sync' : ${s>source}) + (${s>conflict} ? ' · conflict' : '') }" icon="{path: 's>source', formatter: '.formatter.sourceIcon'}" state="{= ${s>conflict} ? 'Warning' : 'None' }"/>
+        </ColumnListItem></items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

@@ -1,0 +1,33 @@
+<mvc:View controllerName="qr.app.controller.Documents"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page title="{i18n>navDocuments}" showNavButton="true" navButtonPress=".onNavBack">
+    <content>
+      <MessageStrip type="Information" showIcon="true" class="sapUiSmallMargin"
+        text="Every document belongs to a QR record. To upload, open the QR (scan it) and use 'Upload documents' or attach files to a submission."/>
+      <Table id="docTable" items="{doc>/rows}" growing="true" growingThreshold="50" class="sapUiResponsiveMargin" width="auto">
+        <headerToolbar><OverflowToolbar>
+          <Title text="Documents ({= ${doc>/rows}.length })"/><ToolbarSpacer/>
+          <SearchField width="16rem" placeholder="File name or QR" liveChange=".onSearch"/>
+          <Select selectedKey="{doc>/docType}" change=".load" width="10rem">
+            <core:Item key="" text="All types"/><core:Item key="Report" text="Report"/><core:Item key="Image" text="Image"/><core:Item key="Certificate" text="Certificate"/><core:Item key="Other" text="Other"/>
+          </Select>
+          <Button icon="sap-icon://refresh" press=".load"/>
+        </OverflowToolbar></headerToolbar>
+        <columns>
+          <Column><Text text="File"/></Column><Column><Text text="QR"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Type"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Uploaded"/></Column>
+          <Column hAlign="End"><Text text="Size"/></Column><Column hAlign="End" width="4rem"/>
+        </columns>
+        <items><ColumnListItem highlight="{= ${doc>pending} ? 'Information' : 'None' }">
+          <HBox alignItems="Center"><core:Icon src="{parts: ['doc>mimeType', 'doc>fileName'], formatter: '.formatter.docIcon'}" class="sapUiTinyMarginEnd"/><Text text="{doc>fileName}"/></HBox>
+          <Link text="{doc>qrId}" press=".onOpenQr"/>
+          <Text text="{doc>docType}"/>
+          <Text text="{= ${doc>pending} ? 'waiting for upload (' + ${doc>syncStatus} + ')' : ${doc>uploadedBy} + ' · ' + ${doc>uploadedAt} }"/>
+          <Text text="{path: 'doc>size', formatter: '.formatter.bytes'}"/>
+          <Button icon="sap-icon://download" type="Transparent" press=".onDownload" enabled="{= !${doc>pending} &amp;&amp; ${app>/online} }"/>
+        </ColumnListItem></items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

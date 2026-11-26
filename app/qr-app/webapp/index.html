@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0a6ed1">
+  <title>QR Equipment Manager</title>
+  <link rel="manifest" href="pwa.webmanifest">
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+
+  <!-- Third-party libraries, vendored same-origin so they work offline (see scripts/vendor-libs.js) -->
+  <script src="lib/qrcode.js"></script>
+  <script src="lib/zxing.min.js"></script>
+  <script src="lib/zxing-wasm-reader.js"></script>
+  <script src="lib/jszip.min.js"></script>
+  <script src="lib/xlsx.full.min.js"></script>
+
+  <!-- SAPUI5 1.120 (LTS). The service worker caches it after the first online load. -->
+  <script id="sap-ui-bootstrap"
+    src="https://ui5.sap.com/1.120.51/resources/sap-ui-core.js"
+    data-sap-ui-theme="sap_horizon"
+    data-sap-ui-libs="sap.m,sap.f,sap.tnt,sap.ui.layout,sap.uxap,sap.ui.unified"
+    data-sap-ui-resourceroots='{"qr.app": "./"}'
+    data-sap-ui-oninit="module:sap/ui/core/ComponentSupport"
+    data-sap-ui-compatversion="edge"
+    data-sap-ui-async="true">
+  </script>
+  <style>
+    #splash{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-family:Arial,sans-serif;color:#32363a;background:#f5f6f7}
+  </style>
+</head>
+<body class="sapUiBody" id="content">
+  <div id="splash">Loading QR Equipment Manager…</div>
+  <div data-sap-ui-component data-name="qr.app" data-id="container" data-settings='{"id":"qrapp"}' style="height:100%"></div>
+  <script>
+    // Service worker: app shell + UI5 runtime caching for offline use
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function (e) { console.warn('SW registration failed', e); });
+      });
+    }
+    window.addEventListener('error', function () { var s = document.getElementById('splash'); if (s && !window.sap) s.textContent = 'SAPUI5 could not be loaded. Open the app online once so it can be cached for offline use.'; });
+  </script>
+</body>
+</html>

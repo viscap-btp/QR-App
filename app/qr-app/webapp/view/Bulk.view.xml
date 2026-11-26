@@ -1,0 +1,51 @@
+<mvc:View controllerName="qr.app.controller.Bulk"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:u="sap.ui.unified">
+  <Page title="{i18n>navBulk}" showNavButton="true" navButtonPress=".onNavBack">
+    <content>
+      <VBox class="sapUiContentPadding">
+        <MessageStrip type="Information" showIcon="true" class="sapUiSmallMarginBottom"
+          text="1. Choose a category  2. Download the template and fill it  3. Import the Excel/CSV file  4. Generate  5. Download or print the labels. Bulk generation requires a connection."/>
+        <HBox alignItems="Center" wrap="Wrap">
+          <Label text="Category" class="sapUiTinyMarginEnd"/>
+          <Select items="{bulk>/categories}" selectedKey="{bulk>/category}" forceSelection="false" class="sapUiSmallMarginEnd">
+            <core:Item key="{bulk>code}" text="{bulk>name} ({bulk>prefix})"/>
+          </Select>
+          <Button text="Download template" icon="sap-icon://excel-attachment" press=".onTemplate" class="sapUiSmallMarginEnd"/>
+          <u:FileUploader id="bulkFile" buttonText="Import Excel / CSV" icon="sap-icon://upload" fileType="xlsx,xls,csv"
+            change=".onFile" typeMissmatch=".onTypeMismatch" sameFilenameAllowed="true" buttonOnly="true"/>
+        </HBox>
+
+        <Table id="previewTable" items="{bulk>/rows}" class="sapUiSmallMarginTop"
+          visible="{= ${bulk>/rows}.length > 0 }" growing="true" growingThreshold="20" mode="Delete" delete=".onDeleteRow">
+          <headerToolbar><OverflowToolbar><Title text="Import preview ({= ${bulk>/rows}.length} rows)"/><ToolbarSpacer/>
+            <Button text="Generate {= ${bulk>/rows}.length} QR codes" type="Emphasized" icon="sap-icon://qr-code" press=".onGenerate" enabled="{app>/online}"/></OverflowToolbar></headerToolbar>
+          <columns>
+            <Column><Text text="ID"/></Column><Column><Text text="Name"/></Column>
+            <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Manufacturer"/></Column>
+            <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Model"/></Column>
+            <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Serial"/></Column>
+            <Column minScreenWidth="Desktop" demandPopin="true"><Text text="Department"/></Column>
+          </columns>
+          <items><ColumnListItem highlight="{= ${bulk>name} ? 'None' : 'Error' }">
+            <Text text="{= ${bulk>equipmentId} || ${bulk>productId} || '(auto)' }"/><Text text="{bulk>name}"/><Text text="{bulk>manufacturer}"/>
+            <Text text="{bulk>model}"/><Text text="{bulk>serialNumber}"/><Text text="{bulk>department}"/>
+          </ColumnListItem></items>
+        </Table>
+
+        <MessageStrip visible="{= ${bulk>/errors}.length > 0 }" type="Error" showIcon="true" class="sapUiSmallMarginTop"
+          text="{= ${bulk>/errors}.length } row(s) failed: {bulk>/errorText}"/>
+
+        <Table id="resultTable" items="{bulk>/created}" mode="MultiSelect" visible="{= ${bulk>/created}.length > 0 }" class="sapUiSmallMarginTop" growing="true" growingThreshold="50">
+          <headerToolbar><OverflowToolbar><Title text="Generated QR codes ({= ${bulk>/created}.length})"/><ToolbarSpacer/>
+            <Button text="Download ZIP (PNG)" icon="sap-icon://download" press=".onZip"/>
+            <Button text="Print labels" icon="sap-icon://print" press=".onPrint"/></OverflowToolbar></headerToolbar>
+          <columns><Column><Text text="QR identifier"/></Column><Column><Text text="Label"/></Column><Column><Text text="Status"/></Column></columns>
+          <items><ColumnListItem type="Navigation" press=".onOpen">
+            <ObjectIdentifier title="{bulk>qrId}"/><Text text="{bulk>label}"/>
+            <ObjectStatus text="{path: 'bulk>status', formatter: '.formatter.statusText'}" state="{path: 'bulk>status', formatter: '.formatter.statusState'}"/>
+          </ColumnListItem></items>
+        </Table>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

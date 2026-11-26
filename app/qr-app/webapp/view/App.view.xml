@@ -1,0 +1,32 @@
+<mvc:View controllerName="qr.app.controller.App"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:tnt="sap.tnt" displayBlock="true" height="100%">
+  <tnt:ToolPage id="toolPage" sideExpanded="{= !${device>/system/phone} }">
+    <tnt:header>
+      <tnt:ToolHeader>
+        <Button icon="sap-icon://menu2" type="Transparent" press=".onSideToggle" tooltip="Menu">
+          <layoutData><OverflowToolbarLayoutData priority="NeverOverflow"/></layoutData>
+        </Button>
+        <Image src="img/icon.svg" width="1.75rem" height="1.75rem" decorative="true"/>
+        <Title text="QR Codes: SAP vs Non-SAP" level="H1" wrapping="false"/>
+        <ToolbarSpacer/>
+        <ObjectStatus text="{= ${app>/online} ? ${i18n>online} : ${i18n>offline} }"
+          state="{= ${app>/online} ? 'Success' : 'Warning' }"
+          icon="{= ${app>/online} ? 'sap-icon://connected' : 'sap-icon://disconnected' }" inverted="true"/>
+        <Button icon="sap-icon://person-placeholder" text="{= ${app>/user} || 'Not signed in' }" type="Transparent" press=".onUserPress"/>
+      </tnt:ToolHeader>
+    </tnt:header>
+    <tnt:sideContent>
+      <tnt:SideNavigation id="sideNav" itemSelect=".onItemSelect" selectedKey="sap">
+        <tnt:NavigationList>
+          <tnt:NavigationListItem text="SAP Approach" icon="sap-icon://sap-logo-shape" key="sap"/>
+          <tnt:NavigationListItem text="Non-SAP Approach" icon="sap-icon://qr-code" key="studio"/>
+          <tnt:NavigationListItem text="Comparison" icon="sap-icon://compare" key="compare"/>
+          <tnt:NavigationListItem text="Old Approach" icon="sap-icon://history" key="old"/>
+        </tnt:NavigationList>
+      </tnt:SideNavigation>
+    </tnt:sideContent>
+    <tnt:mainContents>
+      <NavContainer id="pageContainer"/>
+    </tnt:mainContents>
+  </tnt:ToolPage>
+</mvc:View>

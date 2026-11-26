@@ -1,0 +1,49 @@
+<mvc:View controllerName="qr.app.controller.Analytics"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:l="sap.ui.layout">
+  <Page title="{i18n>navAnalytics}" showNavButton="true" navButtonPress=".onNavBack">
+    <headerContent>
+      <SegmentedButton selectedKey="{an>/days}" selectionChange=".load">
+        <items><SegmentedButtonItem key="7" text="7 days"/><SegmentedButtonItem key="30" text="30 days"/><SegmentedButtonItem key="90" text="90 days"/></items>
+      </SegmentedButton>
+      <Button icon="sap-icon://excel-attachment" tooltip="Export CSV" press=".onExport"/>
+    </headerContent>
+    <content>
+      <MessageStrip visible="{an>/offline}" type="Warning" showIcon="true" class="sapUiSmallMargin" text="Analytics need a connection. Showing the last loaded figures."/>
+      <l:Grid defaultSpan="XL6 L6 M12 S12" vSpacing="1" hSpacing="1" class="sapUiSmallMargin">
+        <VBox class="qrCard">
+          <layoutData><l:GridData span="XL12 L12 M12 S12"/></layoutData>
+          <Text text="Scans (columns) and QR generation (line) per day" class="qrCardTitle"/>
+          <core:HTML id="trendChart" content="&lt;div&gt;&lt;/div&gt;"/>
+        </VBox>
+        <VBox class="qrCard">
+          <Text text="Most scanned QR codes" class="qrCardTitle"/>
+          <core:HTML id="topChart" content="&lt;div&gt;&lt;/div&gt;"/>
+        </VBox>
+        <VBox class="qrCard">
+          <Text text="Scan channels" class="qrCardTitle"/>
+          <core:HTML id="methodChart" content="&lt;div&gt;&lt;/div&gt;"/>
+        </VBox>
+        <VBox class="qrCard">
+          <Text text="Online vs offline submissions" class="qrCardTitle"/>
+          <core:HTML id="sourceChart" content="&lt;div&gt;&lt;/div&gt;"/>
+        </VBox>
+        <VBox class="qrCard">
+          <Text text="QR codes never scanned ({= ${an>/data/neverScanned}.length })" class="qrCardTitle"/>
+          <List items="{an>/data/neverScanned}" growing="true" growingThreshold="8" noDataText="Every QR has been scanned">
+            <StandardListItem title="{an>qrId}" description="{an>label}" info="{path: 'an>status', formatter: '.formatter.statusText'}" type="Navigation" press=".onOpen"/>
+          </List>
+        </VBox>
+        <VBox class="qrCard">
+          <layoutData><l:GridData span="XL12 L12 M12 S12"/></layoutData>
+          <Text text="Synchronization failures (rejected by the server)" class="qrCardTitle"/>
+          <Table items="{an>/data/syncFailures}" noDataText="No synchronization failures">
+            <columns><Column><Text text="When"/></Column><Column><Text text="QR"/></Column><Column><Text text="Type"/></Column><Column><Text text="User"/></Column><Column><Text text="Reason"/></Column></columns>
+            <items><ColumnListItem>
+              <Text text="{path: 'an>at', formatter: '.formatter.dateTime'}"/><Text text="{an>qrId}"/><Text text="{an>entityType}"/><Text text="{an>user}"/><Text text="{an>message}"/>
+            </ColumnListItem></items>
+          </Table>
+        </VBox>
+      </l:Grid>
+    </content>
+  </Page>
+</mvc:View>

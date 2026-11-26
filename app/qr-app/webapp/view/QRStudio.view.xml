@@ -1,0 +1,247 @@
+<mvc:View controllerName="qr.app.controller.QRStudio"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:l="sap.ui.layout" xmlns:f="sap.ui.layout.form" xmlns:u="sap.ui.unified">
+  <Page title="Non-SAP Approach">
+    <content>
+      <MessageStrip type="Information" showIcon="true" class="sapUiSmallMargin"
+        text="Uses only open-source browser libraries: qrcode-generator (generation), zxing-wasm + ZXing JS (scanning), IndexedDB (storage). Runs entirely on this device — works offline, no SAP service or backend needed."/>
+      <IconTabBar id="studioTabs" selectedKey="{st>/tab}" select=".onTabSelect" expandable="false" headerMode="Inline" class="sapUiResponsiveContentPadding">
+        <items>
+          <!-- ============================================================ GENERATE -->
+          <IconTabFilter key="generate" text="QR Code Generation" icon="sap-icon://add-product">
+            <l:Grid defaultSpan="XL7 L7 M12 S12" hSpacing="1" vSpacing="1">
+              <VBox class="qrCard">
+                <Text text="1. What should the QR code contain?" class="qrCardTitle"/>
+                <Select id="typeSelect" items="{st>/types}" selectedKey="{st>/type}" change=".onTypeChange" width="100%">
+                  <core:ListItem key="{st>key}" text="{st>text}" icon="{st>icon}"/>
+                </Select>
+
+                <VBox class="sapUiSmallMarginTop" visible="{= ${st>/type} === 'text' }">
+                  <Label text="Text" required="true"/>
+                  <TextArea id="fText" value="{st>/form/text}" valueLiveUpdate="true" liveChange=".onChange" rows="6" growing="true" growingMaxLines="14" width="100%"
+                    placeholder="Any text, serial numbers, notes … (Unicode supported)"/>
+                </VBox>
+                <VBox class="sapUiSmallMarginTop" visible="{= ${st>/type} === 'url' }">
+                  <Label text="Website link" required="true"/>
+                  <Input value="{st>/form/url}" valueLiveUpdate="true" liveChange=".onChange" type="Url" placeholder="https://www.example.com"/>
+                </VBox>
+                <VBox class="sapUiSmallMarginTop" visible="{= ${st>/type} === 'wifi' }">
+                  <Label text="Network name (SSID)" required="true"/>
+                  <Input value="{st>/form/ssid}" valueLiveUpdate="true" liveChange=".onChange"/>
+                  <Label text="Security"/>
+                  <Select selectedKey="{st>/form/security}" change=".onChange" width="100%">
+                    <core:Item key="WPA" text="WPA / WPA2 / WPA3"/>
+                    <core:Item key="WEP" text="WEP"/>
+                    <core:Item key="nopass" text="No password"/>
+                  </Select>
+                  <Label text="Password" visible="{= ${st>/form/security} !== 'nopass' }"/>
+                  <Input value="{st>/form/wifiPassword}" valueLiveUpdate="true" liveChange=".onChange" visible="{= ${st>/form/security} !== 'nopass' }"/>
+                  <CheckBox text="Hidden network" selected="{st>/form/hidden}" select=".onChange"/>
+                </VBox>
+                <f:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" columnsM="1" visible="{= ${st>/type} === 'contact' }">
+                  <Label text="First / last name"/>
+                  <Input value="{st>/form/firstName}" valueLiveUpdate="true" liveChange=".onChange" placeholder="First name"/>
+                  <Input value="{st>/form/lastName}" valueLiveUpdate="true" liveChange=".onChange" placeholder="Last name"/>
+                  <Label text="Company / title"/>
+                  <Input value="{st>/form/org}" valueLiveUpdate="true" liveChange=".onChange" placeholder="Company"/>
+                  <Input value="{st>/form/title}" valueLiveUpdate="true" liveChange=".onChange" placeholder="Job title"/>
+                  <Label text="Phone"/>
+                  <Input value="{st>/form/tel}" valueLiveUpdate="true" liveChange=".onChange" type="Tel"/>
+                  <Label text="E-mail"/>
+                  <Input value="{st>/form/contactEmail}" valueLiveUpdate="true" liveChange=".onChange" type="Email"/>
+                  <Label text="Website"/>
+                  <Input value="{st>/form/website}" valueLiveUpdate="true" liveChange=".onChange"/>
+                  <Label text="Address"/>
+                  <Input value="{st>/form/address}" valueLiveUpdate="true" liveChange=".onChange"/>
+                </f:SimpleForm>
+                <VBox class="sapUiSmallMarginTop" visible="{= ${st>/type} === 'email' }">
+                  <Label text="To" required="true"/>
+                  <Input value="{st>/form/email}" valueLiveUpdate="true" liveChange=".onChange" type="Email"/>
+                  <Label text="Subject"/>
+                  <Input value="{st>/form/subject}" valueLiveUpdate="true" liveChange=".onChange"/>
+                  <Label text="Message"/>
+                  <TextArea value="{st>/form/body}" valueLiveUpdate="true" liveChange=".onChange" rows="3" width="100%"/>
+                </VBox>
+                <VBox class="sapUiSmallMarginTop" visible="{= ${st>/type} === 'phone' }">
+                  <Label text="Phone number" required="true"/>
+                  <Input value="{st>/form/phone}" valueLiveUpdate="true" liveChange=".onChange" type="Tel" placeholder="+91 98765 43210"/>
+                </VBox>
+                <VBox class="sapUiSmallMarginTop" visible="{= ${st>/type} === 'sms' }">
+                  <Label text="Phone number" required="true"/>
+                  <Input value="{st>/form/smsNumber}" valueLiveUpdate="true" liveChange=".onChange" type="Tel"/>
+                  <Label text="Message"/>
+                  <TextArea value="{st>/form/smsText}" valueLiveUpdate="true" liveChange=".onChange" rows="3" width="100%"/>
+                </VBox>
+                <VBox class="sapUiSmallMarginTop" visible="{= ${st>/type} === 'geo' }">
+                  <HBox alignItems="End">
+                    <VBox class="sapUiTinyMarginEnd"><Label text="Latitude" required="true"/><Input value="{st>/form/lat}" valueLiveUpdate="true" liveChange=".onChange" width="10rem"/></VBox>
+                    <VBox class="sapUiTinyMarginEnd"><Label text="Longitude" required="true"/><Input value="{st>/form/lng}" valueLiveUpdate="true" liveChange=".onChange" width="10rem"/></VBox>
+                    <Button text="Use my location" icon="sap-icon://locate-me" press=".onMyLocation"/>
+                  </HBox>
+                </VBox>
+                <VBox class="sapUiSmallMarginTop" visible="{= ${st>/type} === 'json' }">
+                  <Label text="JSON" required="true"/>
+                  <TextArea value="{st>/form/json}" valueLiveUpdate="true" liveChange=".onChange" rows="7" growing="true" growingMaxLines="14" width="100%"
+                    placeholder='{"assetId": "A-100", "room": "B-12"}'/>
+                </VBox>
+
+                <Text text="2. Size and style" class="qrCardTitle sapUiMediumMarginTop"/>
+                <Label text="Image size"/>
+                <SegmentedButton selectedKey="{st>/sizeMode}" selectionChange=".onChange" width="100%">
+                  <items>
+                    <SegmentedButtonItem key="auto" text="Auto (by data)"/>
+                    <SegmentedButtonItem key="s" text="S 256"/>
+                    <SegmentedButtonItem key="m" text="M 384"/>
+                    <SegmentedButtonItem key="l" text="L 512"/>
+                    <SegmentedButtonItem key="xl" text="XL 1024"/>
+                  </items>
+                </SegmentedButton>
+                <Label text="Error correction" class="sapUiTinyMarginTop"/>
+                <Select selectedKey="{st>/ecc}" change=".onChange" width="100%">
+                  <core:Item key="L" text="L – 7% recovery, holds the most data"/>
+                  <core:Item key="M" text="M – 15% recovery (recommended)"/>
+                  <core:Item key="Q" text="Q – 25% recovery"/>
+                  <core:Item key="H" text="H – 30% recovery, best for printed labels that get dirty"/>
+                </Select>
+                <Label text="Colour" class="sapUiTinyMarginTop"/>
+                <SegmentedButton selectedKey="{st>/color}" selectionChange=".onChange" width="100%">
+                  <items>
+                    <SegmentedButtonItem key="#000000" text="Black"/>
+                    <SegmentedButtonItem key="#0a3d6e" text="Dark blue"/>
+                    <SegmentedButtonItem key="#1b5e20" text="Dark green"/>
+                    <SegmentedButtonItem key="#7b1fa2" text="Purple"/>
+                  </items>
+                </SegmentedButton>
+                <Label text="Caption under the code (optional)" class="sapUiTinyMarginTop"/>
+                <Input value="{st>/caption}" valueLiveUpdate="true" liveChange=".onChange" maxLength="40"/>
+              </VBox>
+
+              <VBox class="qrCard">
+                <layoutData><l:GridData span="XL5 L5 M12 S12"/></layoutData>
+                <Text text="3. Your QR code" class="qrCardTitle"/>
+                <MessageStrip visible="{= !!${st>/preview/error} }" text="{st>/preview/error}" type="Warning" showIcon="true" class="sapUiSmallMarginBottom"/>
+                <VBox alignItems="Center" visible="{= !!${st>/preview/png} }">
+                  <Image id="studioImg" src="{st>/preview/png}" width="{= Math.min(${st>/preview/px}, 360) + 'px' }" class="qrImageBox"/>
+                </VBox>
+                <IllustratedMessage visible="{= !${st>/preview/png} &amp;&amp; !${st>/preview/error} }" illustrationType="sapIllus-NoData" illustrationSize="Spot"
+                  title="Start typing" description="The QR code appears here and grows with your data."/>
+                <VBox visible="{= !!${st>/preview/png} }" class="sapUiSmallMarginTop">
+                  <ObjectStatus title="Size class" text="{st>/preview/sizeClass} — QR version {st>/preview/version} of 40" state="Information" icon="sap-icon://resize"/>
+                  <ObjectAttribute title="Data" text="{st>/preview/bytes} bytes of {st>/preview/capacity} possible"/>
+                  <ProgressIndicator percentValue="{st>/preview/usedPct}" displayValue="{st>/preview/usedPct}% of maximum capacity"
+                    state="{= ${st>/preview/usedPct} > 80 ? 'Error' : ${st>/preview/usedPct} > 50 ? 'Critical' : 'Success' }" width="100%"/>
+                  <ObjectAttribute title="Grid" text="{st>/preview/modules} × {st>/preview/modules} modules"/>
+                  <ObjectAttribute title="Image" text="{st>/preview/px} × {st>/preview/px} px"/>
+                  <ObjectAttribute title="Minimum print width" text="{st>/preview/minPrintCm} cm"/>
+                  <FlexBox wrap="Wrap" class="sapUiSmallMarginTop" renderType="Bare">
+                    <Button text="PNG" icon="sap-icon://download" type="Emphasized" press=".onDownloadPng" class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+                    <Button text="SVG" icon="sap-icon://download" press=".onDownloadSvg" class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+                    <Button text="Print" icon="sap-icon://print" press=".onPrint" class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+                    <Button text="Copy content" icon="sap-icon://copy" press=".onCopyPayload" class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+                    <Button text="Test scan" icon="sap-icon://bar-code" press=".onSelfTest" tooltip="Decode the generated image to prove it scans" class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+                    <Button text="Save to device" icon="sap-icon://save" press=".onSaveGenerated" tooltip="Store in this browser (IndexedDB) — works offline" class="sapUiTinyMarginBottom"/>
+                  </FlexBox>
+                </VBox>
+              </VBox>
+            </l:Grid>
+            <VBox id="docsNonSapGeneration" class="sapUiMediumMarginTop"/>
+          </IconTabFilter>
+
+          <!-- ============================================================ SCAN -->
+          <IconTabFilter key="scan" text="QR Code Scanning" icon="sap-icon://bar-code">
+            <l:Grid defaultSpan="XL6 L6 M12 S12" hSpacing="1" vSpacing="1">
+              <VBox class="qrCard">
+                <Text text="Scan any QR code" class="qrCardTitle"/>
+                <FlexBox wrap="Wrap" alignItems="Center" renderType="Bare" class="sapUiSmallMarginBottom">
+                  <Select items="{st>/scan/cameras}" selectedKey="{st>/scan/deviceId}" change=".onCameraChange" forceSelection="false" width="14rem"
+                    class="sapUiTinyMarginEnd sapUiTinyMarginBottom" visible="{= ${st>/scan/cameras}.length > 0 }">
+                    <core:Item key="{st>deviceId}" text="{st>label}"/>
+                  </Select>
+                  <SegmentedButton selectedKey="{st>/scan/facing}" selectionChange=".onFacingChange" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+                    <items>
+                      <SegmentedButtonItem key="environment" text="Rear"/>
+                      <SegmentedButtonItem key="user" text="Front"/>
+                    </items>
+                  </SegmentedButton>
+                  <Switch state="{st>/scan/hd}" customTextOn="HD" customTextOff="SD" tooltip="HD reads large, dense QR codes better" class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+                  <Button text="Start camera" icon="sap-icon://camera" type="Emphasized" press=".onStartCamera" enabled="{= !${st>/scan/running} }" class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+                  <Button text="Stop" icon="sap-icon://stop" press=".onStopCamera" enabled="{st>/scan/running}" class="sapUiTinyMarginBottom"/>
+                </FlexBox>
+                <core:HTML id="studioVideoHost" preferDOM="true"/>
+                <MessageStrip visible="{= !!${st>/scan/error} }" text="{st>/scan/error}" type="Error" showIcon="true" class="sapUiSmallMarginTop"/>
+                <HBox alignItems="Center" class="sapUiSmallMarginTop">
+                  <u:FileUploader id="studioImage" buttonText="Scan from image" icon="sap-icon://picture" buttonOnly="true" sameFilenameAllowed="true"
+                    fileType="png,jpg,jpeg,gif,webp,bmp" change=".onImage" typeMissmatch=".onTypeMismatch"/>
+                  <Text text="PNG, JPG, GIF, WebP, BMP — decoded on this device" class="sapUiSmallMarginBegin"/>
+                </HBox>
+              </VBox>
+
+              <VBox class="qrCard">
+                <Text text="Result" class="qrCardTitle"/>
+                <IllustratedMessage visible="{= !${st>/result} }" illustrationType="sapIllus-SearchFolder" illustrationSize="Spot"
+                  title="Nothing scanned yet" description="Point the camera at a QR code or choose an image."/>
+                <VBox visible="{= !!${st>/result} }">
+                  <HBox alignItems="Center">
+                    <core:Icon src="{st>/result/icon}" size="1.5rem" class="sapUiSmallMarginEnd"/>
+                    <Title text="{st>/result/label}" level="H4"/>
+                  </HBox>
+                  <ObjectStatus text="{st>/result/sizeClass} QR code (version {st>/result/version} of 40) · {st>/result/chars} characters · {st>/result/bytes} bytes"
+                    state="Information" class="sapUiTinyMarginTop"/>
+                  <List items="{st>/result/fields}" showSeparators="Inner" class="sapUiSmallMarginTop">
+                    <CustomListItem>
+                      <VBox class="sapUiTinyMargin">
+                        <Label text="{st>key}"/>
+                        <Text text="{st>value}" wrapping="true"/>
+                      </VBox>
+                    </CustomListItem>
+                  </List>
+                  <Label text="Raw content" class="sapUiSmallMarginTop"/>
+                  <TextArea value="{st>/result/raw}" editable="false" rows="4" growing="true" growingMaxLines="10" width="100%"/>
+                  <FlexBox wrap="Wrap" renderType="Bare" class="sapUiSmallMarginTop">
+                    <Button text="Open QR record" icon="sap-icon://detail-view" type="Emphasized" press=".onOpenRecord" visible="{= !!${st>/result/appQrId} }" class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+                    <Button text="Open link" icon="sap-icon://action" press=".onOpenLink" visible="{= !!${st>/result/url} &amp;&amp; !${st>/result/appQrId} }" class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+                    <Button text="Copy" icon="sap-icon://copy" press=".onCopyResult" class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+                    <Button text="Save .txt" icon="sap-icon://download" press=".onSaveTxt" class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+                    <Button text="Edit in generator" icon="sap-icon://edit" press=".onEditInGenerator" class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+                    <Button text="Scan again" icon="sap-icon://refresh" press=".onScanAgain" class="sapUiTinyMarginBottom"/>
+                  </FlexBox>
+                </VBox>
+              </VBox>
+            </l:Grid>
+            <VBox id="docsNonSapScanning" class="sapUiMediumMarginTop"/>
+          </IconTabFilter>
+
+          <!-- ============================================================ STORAGE (IndexedDB) -->
+          <IconTabFilter key="storage" text="QR Code Storage" icon="sap-icon://database" count="{= ${st>/stored}.length }">
+            <List items="{st>/stored}" noDataText="Nothing stored yet. Generated codes you save, download or print and every scanned code are stored here — in this browser only." growing="true" growingThreshold="20">
+              <headerToolbar><OverflowToolbar>
+                <Title text="QR codes stored in this browser (IndexedDB)"/>
+                <ToolbarSpacer/>
+                <Text text="{st>/storageInfo}"/>
+                <Button text="Export" icon="sap-icon://download" press=".onExportStore" enabled="{= ${st>/stored}.length > 0 }"/>
+                <u:FileUploader id="importStore" buttonOnly="true" buttonText="Import" icon="sap-icon://upload" fileType="json" change=".onImportStore" sameFilenameAllowed="true"/>
+                <Button text="Clear" icon="sap-icon://delete" press=".onClearStore" enabled="{= ${st>/stored}.length > 0 }"/>
+              </OverflowToolbar></headerToolbar>
+              <CustomListItem>
+                <HBox alignItems="Center" class="sapUiSmallMargin">
+                  <Image src="{st>thumb}" width="4rem" height="4rem" visible="{= !!${st>thumb} }" class="sapUiSmallMarginEnd qrImageBox"/>
+                  <core:Icon src="sap-icon://bar-code" size="2.5rem" visible="{= !${st>thumb} }" class="sapUiSmallMarginEnd"/>
+                  <VBox width="100%">
+                    <Text text="{st>preview}" maxLines="2"/>
+                    <Text text="{= (${st>source} === 'scanned' ? 'Scanned' : ${st>source} === 'imported' ? 'Imported' : 'Generated') + ' · ' + ${st>label} + ' · ' + ${st>sizeClass} + (${st>qrVersion} ? ' · v' + ${st>qrVersion} : '') }"/>
+                    <Text text="{path: 'st>createdAt', formatter: '.formatter.dateTime'}"/>
+                  </VBox>
+                  <HBox>
+                    <Button icon="sap-icon://edit" tooltip="Open in generator" type="Transparent" press=".onStoreOpen"/>
+                    <Button icon="sap-icon://download" tooltip="Download PNG" type="Transparent" press=".onStoreDownload"/>
+                    <Button icon="sap-icon://delete" tooltip="Delete" type="Transparent" press=".onStoreDelete"/>
+                  </HBox>
+                </HBox>
+              </CustomListItem>
+            </List>
+            <VBox id="docsNonSapStorage" class="sapUiMediumMarginTop"/>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>
